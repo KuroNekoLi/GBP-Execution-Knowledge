@@ -24,22 +24,25 @@
   let searchRequest = 0;
   let evidenceRequest = 0;
   let scenario;
-  const actionLabels = { approve: 'Approve', sendBack: 'Send Back', reject: 'Reject' };
-  const completionLabels = { yes: 'yes · 已滿足', no: 'no · 未滿足', unknown: '待查' };
+  const decisionLabels = {
+    authorizerAction: { approve: 'Approve', sendBack: 'Send Back', reject: 'Reject' },
+    approvalCompleted: { yes: 'yes · 已滿足', no: 'no · 未滿足', unknown: '待查' },
+    exceptionRaised: { no: 'no · 無例外', yes: 'yes · 有例外', unknown: '待查' }
+  };
+  const prerequisites = {
+    authorizerAction: [],
+    approvalCompleted: ['authorizerAction'],
+    exceptionRaised: ['authorizerAction', 'approvalCompleted']
+  };
 
   function decisionChoices(key) {
-    const all = config.scenarios || [];
-    if (key === 'authorizerAction') {
-      return [...new Set(all.map(s => s.values[key]))].map(value => {
-        const candidate = scenario.values[key] === value ? scenario : all.find(s => s.values[key] === value);
-        return { id: candidate.id, label: actionLabels[value] || value, active: scenario.values[key] === value, scope: candidate.scope };
-      });
-    }
-    if (key === 'approvalCompleted') {
-      return all.filter(s => s.values.authorizerAction === scenario.values.authorizerAction)
-        .map(s => ({ id: s.id, label: completionLabels[s.values[key]] || s.values[key], active: scenario.id === s.id, scope: s.scope }));
-    }
-    return [];
+    const all = (config.scenarios || []).filter(s =>
+      (prerequisites[key] || []).every(k => s.values[k] === scenario.values[k]));
+    return [...new Set(all.map(s => s.values[key]).filter(v => v && v !== 'n/a'))].map(value => {
+      const active = scenario.values[key] === value;
+      const candidate = active ? scenario : all.find(s => s.values[key] === value);
+      return { id: candidate.id, label: decisionLabels[key]?.[value] || value, active, scope: candidate.scope };
+    });
   }
 
   function refreshScenarioSummary() {
@@ -53,6 +56,7 @@
     if (!next || next.id === scenario.id) return;
     const anchor = anchorPath && visible.get(anchorPath);
     const sameAction = scenario.values.authorizerAction === next.values.authorizerAction;
+    const sameCompletion = sameAction && scenario.values.approvalCompleted === next.values.approvalCompleted;
     navigation++;
     pending.clear();
     closeInspector();
@@ -61,6 +65,7 @@
     for (const path of opened) {
       if (!path.startsWith('authorize/')) continue;
       if (sameAction && (path === 'authorize/completion' || path.startsWith('authorize/completion/'))) continue;
+      if (sameCompletion && path === 'authorize/final') continue;
       opened.delete(path);
     }
     scenario = next;

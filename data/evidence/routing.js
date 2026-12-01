@@ -3,7 +3,7 @@ registerData("evidence/routing", {
     "tech": "approvalCompleted=no",
     "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
     "kind": "既有 v187 靜態研究",
-    "note": "不表示特定後續 Queue 已建立或流程完成。",
+    "note": "no 是正常未滿足整體核決要求，不等於本次核決失敗。可能有後續 Stage、未滿足的 Stage 或 Parked 等阻擋，不推定特定後續 Queue 已建立。",
     "inp": "",
     "out": "",
     "extra": "",

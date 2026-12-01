@@ -35,3 +35,9 @@
 ## Phase 03 · 核決情境切換
 
 展開 Checker 執行核決，在「識別核決動作」卡片直接選擇 Approve、Send Back 或 Reject；Approve 的「回傳核決判斷結果」卡片再提供完成預判選項。切換時保持當前判斷卡片的位置及前置流程。選定路徑即時投影，其他分支不畫入執行線；待查停止在核決完成判斷。搜尋其他分支會切換至適用情境並定位。結果檢視仍是既有證據，不是模擬交易。退回循環、例外與深入 BAR 處理留後續階段。
+
+## Phase 04 · Approve 完整流程
+
+展開 AUTH010 → 計算目前及後續核決要求，可追查 Queue 運算列、Stage、Path，再接回 BAR 整體判斷及回傳。教學資料採 TXN-001／501／701，與 Phase 02 一致；預判不寫入 Approved。Stage／Path 為同一運算的概念拆解，下一 Stage 查詢有條件，不是額外 REST。
+
+結果卡片選 yes/no/待查；最終 yes 分支的 AUTH003 卡片再選 exceptionRaised=no/yes/待查。AUTH008_1／2 共用 REST，條件式更新及 Save、Task Complete 責任界線見研究詳情。例外 yes 的 AUTH009→EJ007 僅確認歷史 v187 編排位置，交易副作用待驗。正常 BB_0001、操作允許與 rekey 通過為選定前提，非完整錯誤路徑或即時模擬。

@@ -20,6 +20,8 @@ const flowIndex = readData('flow-index');
 const flows = new Map(fs.readdirSync(path.join(root, 'data/flows')).filter(f=>f.endsWith('.js')).map(f=>[f.slice(0,-3),readData('flows/'+f.slice(0,-3))]));
 const expected = {
   'approve-yes': ['completion','final'],
+  'approve-exception': ['completion','final'],
+  'approve-exception-unknown': ['completion','final'],
   'approve-no': ['completion','partial'],
   'approve-unknown': ['completion'],
   sendback: ['sendback'],
@@ -27,6 +29,8 @@ const expected = {
 };
 const branches = {
   'approve-yes': ['op3','op10','save','bar-authorize','exceptions','notify'],
+  'approve-exception': ['op3','op10','save','bar-authorize','exceptions','exception-auth','exception-ej'],
+  'approve-exception-unknown': ['op3','op10','save','bar-authorize','exceptions'],
   'approve-no': ['bar-authorize','followup','notify'],
   sendback: ['op5','bar-authorize','navigate','notify'],
   reject: ['op4','bar-authorize','followup','notify']
@@ -46,6 +50,13 @@ for (const scenario of config.scenarios) {
     assert.notEqual(edge.from.path,'@review');
     assert.notEqual(edge.to.path,'@review');
   }
+  if(scenario.values.authorizerAction==='approve'){
+    assert.deepEqual(direct('authorize/completion'),['fetch','allowed','type','remaining','overall','bar-response','result']);
+    assert.deepEqual(direct('authorize/completion/remaining'),['queue-input','stage','path']);
+    assert.ok(graph.edges.some(e=>e.from.path==='authorize/completion/remaining/path'&&e.to.path==='authorize/completion/overall'&&e.kind==='return'));
+    assert.ok(!graph.nodes.some(n=>n.path.startsWith('authorize/completion/')&&index[n.step.node]?.effects?.includes('queue-write')));
+  }
+  if(scenario.id==='approve-exception-unknown')assert.ok(!graph.edges.some(e=>e.from.path==='authorize/final/exceptions'));
   if(scenario.id==='approve-unknown')assert.ok(!graph.edges.some(e=>e.from.path==='authorize/completion/result'));
   assert.ok(graph.edges.some(e=>e.from.path==='checker/claim'&&e.to.path==='authorize'&&e.kind==='return'));
   console.log('PASS '+scenario.id);

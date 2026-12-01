@@ -46,8 +46,14 @@ BFF 模型根據保存的 `MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html` 中
 
 根設定 `scenarios` 列出合法情境，含穩定 id、values、label、scope；`defaultScenario` 指定預設。步驟可選 `when`（對 values 做字串精確相等的 AND 條件）與 `decision`（顯示目前條件值）。未設定 when 的步驟共用；detail 仍只代表巢狀包含。先投影選定步驟再排版，所以實線及接回不會通過其他情境。
 
-目前選路控制位於判斷卡片內：識別核決動作卡片直接選擇 Approve／Send Back／Reject，核決完成判斷的結果卡片直接選擇 yes／no／unknown；Approve 支援 yes/no/unknown。unknown 只是教學停止展示標記，非 BPMN 實際值或終止操作。Send Back、Reject 的 approvalCompleted=n/a 不是實際參數。新交易、需核決、rekey 通過及最終 Approve 無例外為選定前提。
+目前選路控制位於判斷卡片內：識別核決動作卡片直接選擇 Approve／Send Back／Reject，核決完成判斷的結果卡片直接選擇 yes／no／unknown；Approve 支援 yes/no/unknown。unknown 只是教學停止展示標記，非 BPMN 實際值或終止操作。Send Back、Reject 的 approvalCompleted=n/a 不是實際參數。新交易、需核決、rekey 通過為選定前提；Phase 04 增加最終 Approve 的例外選路。
 
 新增條件時須更新所有合法情境與對應來源；reindex 按每個情境驗證可達性、巢狀循環、空流程、條件欄位／值，索引收錄各位置適用情境。搜尋其他分支會明示切換情境並定位。尚不支援一般任意轉移、並流會合、提前終止穿越父層或實際回圈；不可用 when 假造那些語意。Phase 05 另補退回後的人工作業。
 
-回歸：`python3 tools/reindex.py && node tools/test-routing.js`；測試五種情境的索引與畫布投影、分支順序、接回及未知結果停止。Chrome 另測 UI、搜尋跨情境與舊連結。
+回歸：`python3 tools/reindex.py && node tools/test-routing.js`；測試所有情境的索引與畫布投影、分支順序、接回及未知結果停止。Chrome 另測 UI、搜尋跨情境與舊連結。
+
+## Phase 04：Approve 的巢狀判斷
+
+`approvalCompleted=yes` 到達 AUTH003 後，`exceptionRaised=no` 接 BOA_USR_020，`yes` 接 AUTH009 → EJ007，`unknown` 僅停止展示。選項直接放在 AUTH003 卡片；切換不清除上游 AUTH010 或 final 展開。三個選路變數皆以字串精確值投影，非實際服務執行。KB19 §2.2 確認靜態順序；例外資料實際寫入尚未驗證。
+
+Stage/Path 在 AUTH010 的 remaining 子流程中是 UMS 運算概念分解；不以單一 yes/no 反推特定 Stage 結果或 Parked 原因。一般 BB_0001 的操作檢核通過情境才顯示此路徑；業務例外核決的前置分流仍留研究說明。AUTH010 不標核決寫入；AUTH008_1／2 共用服務的條件式副作用留在研究資料，不虛構完整 Stack 3 路徑。

@@ -1,4 +1,117 @@
 registerData("catalog", {
+  "approveCheckType": {
+    "group": "approve",
+    "title": "辨別核決類型",
+    "tech": "AuthorizationBizExcptnTypeDecider",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "authorize",
+      "completion",
+      "type"
+    ]
+  },
+  "approveQueueInput": {
+    "group": "approve",
+    "title": "取得核決運算紀錄",
+    "tech": "fetchQueueTransactionMatrixDetails · Previous Approvers List",
+    "layer": "bar",
+    "effects": [
+      "queue-read"
+    ],
+    "path": [
+      "authorize",
+      "completion",
+      "remaining",
+      "queue-input"
+    ]
+  },
+  "approveStageCalc": {
+    "group": "approve",
+    "title": "判斷目前 Stage 是否滿足",
+    "tech": "TransactionAuthorizationServices.getNextAuthorizer · levelCount / stageCount",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "authorize",
+      "completion",
+      "remaining",
+      "stage"
+    ]
+  },
+  "approvePathCalc": {
+    "group": "approve",
+    "title": "判斷是否仍有後續核決要求",
+    "tech": "getNextStageApproversFromMatrix · pathCompleted",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "authorize",
+      "completion",
+      "remaining",
+      "path"
+    ]
+  },
+  "approveOverall": {
+    "group": "approve",
+    "title": "判斷整體核決要求是否滿足",
+    "tech": "AuthorizationCheckNextAuthorizers.decide",
+    "layer": "bar",
+    "effects": [
+      "queue-read"
+    ],
+    "path": [
+      "authorize",
+      "completion",
+      "overall"
+    ]
+  },
+  "approveBarResponse": {
+    "group": "approve",
+    "title": "回傳完成預判結果",
+    "tech": "AuthorizationQueueUpdationTransformer · flow_4.0 Result",
+    "layer": "response",
+    "effects": [],
+    "path": [
+      "authorize",
+      "completion",
+      "bar-response"
+    ]
+  },
+  "approveExceptionAuth": {
+    "group": "approve",
+    "title": "處理核准後的例外核決",
+    "tech": "BOA_AUTH_009",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "authorize",
+      "final",
+      "exception-auth"
+    ]
+  },
+  "approveExceptionEJ": {
+    "group": "approve",
+    "title": "執行例外分支的交易後續",
+    "tech": "BOA_EJ_007",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "authorize",
+      "final",
+      "exception-ej"
+    ]
+  },
+  "approveUpdateConcept": {
+    "group": "approve",
+    "title": "實際核決更新的責任分工",
+    "tech": "POST /authorization/authorize · Common Stack 3 · updateAuthQueue"
+  },
+  "approveBpmBoundary": {
+    "group": "approve",
+    "title": "核准結果與持久化流程的關係",
+    "tech": "BOA_BPM_009 · Stack 3 skipBpm · User BPM v146"
+  },
   "checker": {
     "group": "checker",
     "title": "Checker 接手交易",
@@ -104,7 +217,7 @@ registerData("catalog", {
   },
   "approveCheck": {
     "group": "checker",
-    "title": "判斷是否為最終核准",
+    "title": "預判核決要求是否滿足",
     "tech": "BOA_AUTH_010",
     "layer": "call",
     "effects": [],
@@ -141,7 +254,7 @@ registerData("catalog", {
   },
   "approveRemaining": {
     "group": "checker",
-    "title": "計算剩餘核決要求",
+    "title": "計算目前及後續核決要求",
     "tech": "getNextAuthorizerLevels()",
     "layer": "bar",
     "effects": [],
@@ -153,8 +266,8 @@ registerData("catalog", {
   },
   "approveCheckResult": {
     "group": "checker",
-    "title": "回傳核決完成判斷",
-    "tech": "authCompleted → approvalCompleted",
+    "title": "轉換完成預判並選擇後續路徑",
+    "tech": "AuthorizationCompletedCheckTransformer · authCompleted → approvalCompleted",
     "layer": "response",
     "effects": [],
     "path": [

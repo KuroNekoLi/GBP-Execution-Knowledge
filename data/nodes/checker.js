@@ -74,13 +74,18 @@ registerData("nodes/checker", {
     "related": []
   },
   "approveCheck": {
-    "title": "判斷是否為最終核准",
-    "desc": "BAR 計算套用本次核決後是否滿足核決要求，BFF 再把結果轉為 approvalCompleted。",
+    "title": "預判核決要求是否滿足",
+    "desc": "AUTH010 先預判本次 Approve 後是否滿足核決要求，再由 BFF 選擇實際業務處理。預判不是寫入 Approved，也不是完成 User BPM。",
     "children": [],
     "relation": "data",
     "related": [
       "approveRemaining",
-      "approveCheckResult"
+      "approveCheckResult",
+      "approveQueueInput",
+      "approveStageCalc",
+      "approvePathCalc",
+      "approveOverall",
+      "approveBarResponse"
     ]
   },
   "approveCheckFetch": {
@@ -98,22 +103,26 @@ registerData("nodes/checker", {
     "related": []
   },
   "approveRemaining": {
-    "title": "計算剩餘核決要求",
-    "desc": "針對一般交易核決，依 Matrix、目前核決紀錄及相關條件判斷是否仍需要後續核決。",
+    "title": "計算目前及後續核決要求",
+    "desc": "BAR 從 Queue 取得運算紀錄，組成 Previous Approvers List；UMS 使用 Matrix 判斷 Stage 是否滿足、Path 是否仍需後續要求。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "approveQueueInput",
+      "approveStageCalc",
+      "approvePathCalc"
+    ]
   },
   "approveCheckResult": {
-    "title": "回傳核決完成判斷",
-    "desc": "BAR 回傳 authCompleted，由 BFF 轉成 approvalCompleted 供編排選擇路徑。",
+    "title": "轉換完成預判並選擇後續路徑",
+    "desc": "BFF 接收 BAR authCompleted，轉為 approvalCompleted=yes/no；不重算 Matrix。選擇 yes、no 或待查，觀察下游編排。",
     "children": [],
     "relation": "data",
     "related": []
   },
   "approveFinal": {
     "title": "執行最終核准後續",
-    "desc": "在 v187，最終核准路徑接續 OP3、OP10、保存 BPM 業務屬性、呼叫 BAR Authorize，再檢查業務例外。",
+    "desc": "整體完成預判 yes 後，v187 安排交易專屬業務、提取結果、Save、實際核決更新，再依 exceptionRaised 選擇後續。",
     "children": [],
     "relation": "data",
     "related": [
@@ -122,7 +131,10 @@ registerData("nodes/checker", {
       "approveSave",
       "approveBar",
       "approveException",
-      "approveNotify"
+      "approveNotify",
+      "approveExceptionAuth",
+      "approveExceptionEJ",
+      "approveBpmBoundary"
     ]
   },
   "approveOp3": {
@@ -145,7 +157,8 @@ registerData("nodes/checker", {
     "children": [],
     "relation": "data",
     "related": [
-      "navigate"
+      "navigate",
+      "approveBpmBoundary"
     ]
   },
   "approveBar": {
@@ -153,20 +166,31 @@ registerData("nodes/checker", {
     "desc": "v187 該節點呼叫 BAR BOA_AUTH_008，進行核決及取得下一批核決人相關處理。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "approveUpdateConcept",
+      "approveBpmBoundary",
+      "authorizePartial"
+    ]
   },
   "approveException": {
     "title": "檢查核准業務例外",
-    "desc": "檢查核准服務是否有要回傳的業務例外。",
+    "desc": "AUTH003 檢查核准業務例外，v187 的 exceptionRaised=no 接通知；yes 接 AUTH009、EJ007。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "approveExceptionAuth",
+      "approveExceptionEJ",
+      "approveNotify"
+    ]
   },
   "approveNotify": {
     "title": "送出通知（無例外）",
     "desc": "本圖選取 exceptionRaised=no，保存的 v187 流程接續通知服務。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "approveBpmBoundary",
+      "lifecycleReview"
+    ]
   }
 });

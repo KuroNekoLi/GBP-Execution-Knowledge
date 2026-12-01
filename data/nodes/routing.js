@@ -45,7 +45,11 @@ registerData("nodes/routing", {
     "desc": "共用核決 REST 服務處理本次 Approve。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "approveUpdateConcept",
+      "approveBpmBoundary",
+      "approveBar"
+    ]
   },
   "authorizeSendBack": {
     "title": "處理退回核決結果",

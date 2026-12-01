@@ -1,7 +1,7 @@
 registerData("flows/checker-final", {
   "code": "approvalCompleted=yes",
   "title": "最終核准後續",
-  "summary": "v187，僅顯示 approvalCompleted=yes 且 exceptionRaised=no 的路徑。",
+  "summary": "v187 最終核准：AUTH003 的 exceptionRaised 決定通知或例外後續；待查僅停止展示。",
   "steps": [
     {
       "id": "op3",
@@ -21,11 +21,29 @@ registerData("flows/checker-final", {
     },
     {
       "id": "exceptions",
-      "node": "approveException"
+      "node": "approveException",
+      "decision": "exceptionRaised"
     },
     {
       "id": "notify",
-      "node": "approveNotify"
+      "node": "approveNotify",
+      "when": {
+        "exceptionRaised": "no"
+      }
+    },
+    {
+      "id": "exception-auth",
+      "node": "approveExceptionAuth",
+      "when": {
+        "exceptionRaised": "yes"
+      }
+    },
+    {
+      "id": "exception-ej",
+      "node": "approveExceptionEJ",
+      "when": {
+        "exceptionRaised": "yes"
+      }
     }
   ]
 });

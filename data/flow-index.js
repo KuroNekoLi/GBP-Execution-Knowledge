@@ -45,6 +45,11 @@ registerData("flow-index", {
       "authorize",
       "completion"
     ],
+    "checker-remaining": [
+      "authorize",
+      "completion",
+      "remaining"
+    ],
     "checker-final": [
       "authorize",
       "final"
@@ -72,6 +77,8 @@ registerData("flow-index", {
       "node": "makerLifecycle",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -88,6 +95,8 @@ registerData("flow-index", {
       "node": "makerInitialize",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -104,6 +113,8 @@ registerData("flow-index", {
       "node": "makerForm",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -120,6 +131,8 @@ registerData("flow-index", {
       "node": "makerSummary",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -135,6 +148,8 @@ registerData("flow-index", {
       "node": "confirm",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -151,6 +166,8 @@ registerData("flow-index", {
       "node": "need",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -167,6 +184,8 @@ registerData("flow-index", {
       "node": "ej20",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -183,6 +202,8 @@ registerData("flow-index", {
       "node": "put",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -199,6 +220,8 @@ registerData("flow-index", {
       "node": "bff",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -216,6 +239,8 @@ registerData("flow-index", {
       "node": "fetch",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -233,6 +258,8 @@ registerData("flow-index", {
       "node": "prepare",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -250,6 +277,8 @@ registerData("flow-index", {
       "node": "authwf",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -268,6 +297,8 @@ registerData("flow-index", {
       "node": "initialQuery",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -287,6 +318,8 @@ registerData("flow-index", {
       "node": "request",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -306,6 +339,8 @@ registerData("flow-index", {
       "node": "ums",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -324,6 +359,8 @@ registerData("flow-index", {
       "node": "group",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -342,6 +379,8 @@ registerData("flow-index", {
       "node": "pathLoop",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -361,6 +400,8 @@ registerData("flow-index", {
       "node": "masterBuild",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -380,6 +421,8 @@ registerData("flow-index", {
       "node": "masterSave",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -399,6 +442,8 @@ registerData("flow-index", {
       "node": "detailBuild",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -419,6 +464,8 @@ registerData("flow-index", {
       "node": "stageInfo",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -439,6 +486,8 @@ registerData("flow-index", {
       "node": "detailSave",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -455,6 +504,8 @@ registerData("flow-index", {
       "node": "navigate",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -470,6 +521,8 @@ registerData("flow-index", {
       "node": "checker",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -486,6 +539,8 @@ registerData("flow-index", {
       "node": "checkerQueue",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -502,6 +557,8 @@ registerData("flow-index", {
       "node": "checkerView",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -518,6 +575,8 @@ registerData("flow-index", {
       "node": "checkerClaim",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -533,6 +592,8 @@ registerData("flow-index", {
       "node": "checkerApprove",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -549,6 +610,8 @@ registerData("flow-index", {
       "node": "approvePrepare",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -565,6 +628,8 @@ registerData("flow-index", {
       "node": "approveFetch",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -581,6 +646,8 @@ registerData("flow-index", {
       "node": "approveRekey",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -597,6 +664,8 @@ registerData("flow-index", {
       "node": "approveDecide",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown",
         "sendback",
@@ -604,7 +673,7 @@ registerData("flow-index", {
       ]
     },
     {
-      "title": "判斷是否為最終核准",
+      "title": "預判核決要求是否滿足",
       "tech": "BOA_AUTH_010",
       "path": [
         "authorize",
@@ -613,6 +682,8 @@ registerData("flow-index", {
       "node": "approveCheck",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown"
       ]
@@ -628,6 +699,8 @@ registerData("flow-index", {
       "node": "approveCheckFetch",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown"
       ]
@@ -643,12 +716,31 @@ registerData("flow-index", {
       "node": "approveCheckAllowed",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown"
       ]
     },
     {
-      "title": "計算剩餘核決要求",
+      "title": "辨別核決類型",
+      "tech": "AuthorizationBizExcptnTypeDecider",
+      "path": [
+        "authorize",
+        "completion",
+        "type"
+      ],
+      "node": "approveCheckType",
+      "scenarios": [
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
+        "approve-no",
+        "approve-unknown"
+      ]
+    },
+    {
+      "title": "計算目前及後續核決要求",
       "tech": "getNextAuthorizerLevels()",
       "path": [
         "authorize",
@@ -658,13 +750,103 @@ registerData("flow-index", {
       "node": "approveRemaining",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown"
       ]
     },
     {
-      "title": "回傳核決完成判斷",
-      "tech": "authCompleted → approvalCompleted",
+      "title": "取得核決運算紀錄",
+      "tech": "fetchQueueTransactionMatrixDetails · Previous Approvers List",
+      "path": [
+        "authorize",
+        "completion",
+        "remaining",
+        "queue-input"
+      ],
+      "node": "approveQueueInput",
+      "scenarios": [
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
+        "approve-no",
+        "approve-unknown"
+      ]
+    },
+    {
+      "title": "判斷目前 Stage 是否滿足",
+      "tech": "TransactionAuthorizationServices.getNextAuthorizer · levelCount / stageCount",
+      "path": [
+        "authorize",
+        "completion",
+        "remaining",
+        "stage"
+      ],
+      "node": "approveStageCalc",
+      "scenarios": [
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
+        "approve-no",
+        "approve-unknown"
+      ]
+    },
+    {
+      "title": "判斷是否仍有後續核決要求",
+      "tech": "getNextStageApproversFromMatrix · pathCompleted",
+      "path": [
+        "authorize",
+        "completion",
+        "remaining",
+        "path"
+      ],
+      "node": "approvePathCalc",
+      "scenarios": [
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
+        "approve-no",
+        "approve-unknown"
+      ]
+    },
+    {
+      "title": "判斷整體核決要求是否滿足",
+      "tech": "AuthorizationCheckNextAuthorizers.decide",
+      "path": [
+        "authorize",
+        "completion",
+        "overall"
+      ],
+      "node": "approveOverall",
+      "scenarios": [
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
+        "approve-no",
+        "approve-unknown"
+      ]
+    },
+    {
+      "title": "回傳完成預判結果",
+      "tech": "AuthorizationQueueUpdationTransformer · flow_4.0 Result",
+      "path": [
+        "authorize",
+        "completion",
+        "bar-response"
+      ],
+      "node": "approveBarResponse",
+      "scenarios": [
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
+        "approve-no",
+        "approve-unknown"
+      ]
+    },
+    {
+      "title": "轉換完成預判並選擇後續路徑",
+      "tech": "AuthorizationCompletedCheckTransformer · authCompleted → approvalCompleted",
       "path": [
         "authorize",
         "completion",
@@ -673,6 +855,8 @@ registerData("flow-index", {
       "node": "approveCheckResult",
       "scenarios": [
         "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown",
         "approve-no",
         "approve-unknown"
       ]
@@ -686,7 +870,9 @@ registerData("flow-index", {
       ],
       "node": "approveFinal",
       "scenarios": [
-        "approve-yes"
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown"
       ]
     },
     {
@@ -699,7 +885,9 @@ registerData("flow-index", {
       ],
       "node": "approveOp3",
       "scenarios": [
-        "approve-yes"
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown"
       ]
     },
     {
@@ -712,7 +900,9 @@ registerData("flow-index", {
       ],
       "node": "approveOp10",
       "scenarios": [
-        "approve-yes"
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown"
       ]
     },
     {
@@ -725,7 +915,9 @@ registerData("flow-index", {
       ],
       "node": "approveSave",
       "scenarios": [
-        "approve-yes"
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown"
       ]
     },
     {
@@ -738,7 +930,9 @@ registerData("flow-index", {
       ],
       "node": "approveBar",
       "scenarios": [
-        "approve-yes"
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown"
       ]
     },
     {
@@ -751,7 +945,9 @@ registerData("flow-index", {
       ],
       "node": "approveException",
       "scenarios": [
-        "approve-yes"
+        "approve-yes",
+        "approve-exception",
+        "approve-exception-unknown"
       ]
     },
     {
@@ -765,6 +961,32 @@ registerData("flow-index", {
       "node": "approveNotify",
       "scenarios": [
         "approve-yes"
+      ]
+    },
+    {
+      "title": "處理核准後的例外核決",
+      "tech": "BOA_AUTH_009",
+      "path": [
+        "authorize",
+        "final",
+        "exception-auth"
+      ],
+      "node": "approveExceptionAuth",
+      "scenarios": [
+        "approve-exception"
+      ]
+    },
+    {
+      "title": "執行例外分支的交易後續",
+      "tech": "BOA_EJ_007",
+      "path": [
+        "authorize",
+        "final",
+        "exception-ej"
+      ],
+      "node": "approveExceptionEJ",
+      "scenarios": [
+        "approve-exception"
       ]
     },
     {
@@ -950,6 +1172,8 @@ registerData("flow-index", {
   "flowScenarios": {
     "maker-checker": [
       "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
       "approve-no",
       "approve-unknown",
       "sendback",
@@ -957,6 +1181,8 @@ registerData("flow-index", {
     ],
     "maker-create": [
       "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
       "approve-no",
       "approve-unknown",
       "sendback",
@@ -964,6 +1190,8 @@ registerData("flow-index", {
     ],
     "confirm": [
       "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
       "approve-no",
       "approve-unknown",
       "sendback",
@@ -971,6 +1199,8 @@ registerData("flow-index", {
     ],
     "boa-auth-002": [
       "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
       "approve-no",
       "approve-unknown",
       "sendback",
@@ -978,6 +1208,8 @@ registerData("flow-index", {
     ],
     "authwf2010": [
       "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
       "approve-no",
       "approve-unknown",
       "sendback",
@@ -985,6 +1217,8 @@ registerData("flow-index", {
     ],
     "initial-requirements": [
       "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
       "approve-no",
       "approve-unknown",
       "sendback",
@@ -992,6 +1226,8 @@ registerData("flow-index", {
     ],
     "persist-per-path": [
       "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
       "approve-no",
       "approve-unknown",
       "sendback",
@@ -999,6 +1235,8 @@ registerData("flow-index", {
     ],
     "persist-detail": [
       "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
       "approve-no",
       "approve-unknown",
       "sendback",
@@ -1006,6 +1244,8 @@ registerData("flow-index", {
     ],
     "checker": [
       "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
       "approve-no",
       "approve-unknown",
       "sendback",
@@ -1013,6 +1253,8 @@ registerData("flow-index", {
     ],
     "checker-approve": [
       "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
       "approve-no",
       "approve-unknown",
       "sendback",
@@ -1020,11 +1262,22 @@ registerData("flow-index", {
     ],
     "checker-completion": [
       "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
+      "approve-no",
+      "approve-unknown"
+    ],
+    "checker-remaining": [
+      "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown",
       "approve-no",
       "approve-unknown"
     ],
     "checker-final": [
-      "approve-yes"
+      "approve-yes",
+      "approve-exception",
+      "approve-exception-unknown"
     ],
     "checker-partial": [
       "approve-no"
