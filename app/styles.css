@@ -235,3 +235,9 @@ code { font: .85em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-w
 
 .graph-key .handoff-key { border-top: 2px dotted #9a682c; }
 .graph-key span[hidden] { display:none; }
+
+/* Keep the legend clear of the study button on narrow screens. */
+@media (max-width: 420px) {
+  .graph-key { max-width: calc(100% - 7.2rem); flex-wrap: wrap; gap: .22rem .55rem; }
+  .graph-key span { white-space: nowrap; }
+}

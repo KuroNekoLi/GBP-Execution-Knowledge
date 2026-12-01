@@ -158,30 +158,38 @@
 
   async function reveal(path) {
     closeInspector();
-    const lookup = ++navigation;
-    const flowIndex = await Data.load('flow-index');
-    if (lookup !== navigation) return;
-    const entry = flowIndex.steps.find(s => s.path.join('/') === path.join('/'));
-    if (entry?.scenarios?.length && !entry.scenarios.includes(scenario.id)) {
-      selectScenario(entry.scenarios[0]);
-    }
-    const request = ++navigation;
-    let flowId = config.root;
-    let occurrence = '';
-    for (const [i, segment] of path.entries()) {
-      const step = GraphLayout.project(flows.get(flowId), scenario?.values).find(item => item.id === segment);
-      if (!step) throw new Error('找不到該步驟');
-      occurrence = occurrence ? occurrence + '/' + segment : segment;
-      if (i === path.length - 1) break;
-      await loadFlow(step.detail);
+    let request = ++navigation;
+    try {
+      const flowIndex = await Data.load('flow-index');
       if (request !== navigation) return;
-      opened.add(occurrence);
-      flowId = step.detail;
+      const entry = flowIndex.steps.find(s => s.path.join('/') === path.join('/'));
+      if (!entry) throw new Error('找不到該流程位置：' + path.join('/'));
+      if (entry.scenarios?.length && !entry.scenarios.includes(scenario.id)) {
+        selectScenario(entry.scenarios[0]);
+        request = ++navigation;
+      }
+      let flowId = config.root;
+      let occurrence = '';
+      const toOpen = [];
+      for (const [i, segment] of path.entries()) {
+        const step = GraphLayout.project(flows.get(flowId), scenario?.values).find(item => item.id === segment);
+        if (!step) throw new Error('找不到該步驟');
+        occurrence = occurrence ? occurrence + '/' + segment : segment;
+        if (i === path.length - 1) break;
+        await loadFlow(step.detail);
+        if (request !== navigation) return;
+        toOpen.push(occurrence);
+        flowId = step.detail;
+      }
+      for (const id of toOpen) opened.add(id);
+      selected = occurrence;
+      message('');
+      draw();
+      if (!visible.has(occurrence)) throw new Error('此情境沒有該步驟');
+      canvas.show(visible.get(occurrence));
+    } catch (error) {
+      if (request === navigation) message(error.message, true);
     }
-    selected = occurrence;
-    draw();
-    if (!visible.has(occurrence)) throw new Error('此情境沒有該步驟');
-    canvas.show(visible.get(occurrence));
   }
 
   function closeInspector() {
@@ -261,9 +269,10 @@
       }
       if (record?.path) return await reveal(record.path);
       if (alias === 'authwf' && flowIndex.flows.authwf2010?.length) return await reveal(flowIndex.flows.authwf2010);
-      if (alias && record) return await showRecord(alias);
+      if (record) return await showRecord(alias || page);
       const path = flowIndex.flows[page];
-      if (path?.length) await reveal(path);
+      if (path?.length) return await reveal(path);
+      if (!path) message('找不到該研究資料或流程位置', true);
     } catch (error) {
       if (request === navigation) message(error.message, true);
     }

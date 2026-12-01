@@ -98,6 +98,17 @@ for group in sorted(node_groups):
         valid_id(node_id)
         if node_id in nodes:
             raise ValueError(f"Duplicate research node: {node_id}")
+        record = evidence[node_id]
+        for key in ("title", "desc"):
+            if not isinstance(node.get(key), str) or not node[key].strip():
+                raise ValueError(f"{node_id}: missing {key}")
+        for key in ("tech", "source", "kind"):
+            if not isinstance(record.get(key), str) or not record[key].strip():
+                raise ValueError(f"{node_id}: missing evidence {key}")
+        for example in record.get("examples", []):
+            columns = example.get("columns", [])
+            if not columns or any(len(row) != len(columns) for row in example.get("rows", [])):
+                raise ValueError(f"{node_id}: invalid example table: {example.get('title')}")
         nodes[node_id] = node
         catalog[node_id] = {
             "group": group, "title": node["title"], "tech": evidence[node_id]["tech"],
@@ -211,6 +222,22 @@ if dead_steps:
     raise ValueError("Steps unreachable in all routes: " + str(sorted(dead_steps)))
 for node_id, path in records_on_graph.items():
     catalog[node_id]["path"] = path
+
+# Research records must remain reachable through site navigation.
+reachable = set()
+todo = list(config.get("references", [])) + list(records_on_graph)
+if config.get("review"):
+    todo.append(config["review"])
+todo += [node_id for item in read("lineage").values() for node_id, _ in item["steps"]]
+todo += [node_id for flow in flows.values() for node_id in flow.get("context", [])]
+while todo:
+    node_id = todo.pop()
+    if node_id in reachable:
+        continue
+    reachable.add(node_id)
+    todo.extend(nodes[node_id]["children"] + nodes[node_id]["related"])
+if nodes.keys() - reachable:
+    raise ValueError("Research records unreachable: " + ", ".join(sorted(nodes.keys() - reachable)))
 
 step_index = list(by_path.values())
 write("catalog", catalog)
