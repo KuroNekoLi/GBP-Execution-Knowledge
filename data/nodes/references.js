@@ -45,7 +45,10 @@ registerData("nodes/references", {
       "masterSave",
       "detailSave",
       "masterRow",
-      "detailRow"
+      "detailRow",
+      "convert",
+      "matrix",
+      "navigate"
     ]
   },
   "join": {
@@ -61,7 +64,9 @@ registerData("nodes/references", {
     "children": [],
     "relation": "data",
     "related": [
-      "evidence"
+      "evidence",
+      "persist",
+      "convert"
     ]
   },
   "evidence": {

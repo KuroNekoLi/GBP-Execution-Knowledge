@@ -214,3 +214,9 @@ code { font: .85em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-w
   .graph-title { flex: 1; grid-template-columns: minmax(0, 1fr); }
   #mark-toggle::before { display: none; }
 }
+
+/* Conceptual data relationships in research details (not execution arrows). */
+.policy-diagram { display: grid; gap: 4px; margin: .7rem 0; }
+.policy-stage { display: grid; gap: .15rem; padding: .65rem .8rem; background: #f1f7f3; border: 1px solid var(--line); border-radius: 7px; overflow-wrap: anywhere; }
+.policy-stage span { color: var(--muted); font-size: .85rem; }
+.policy-arrow { text-align: center; color: var(--accent); line-height: 1.3; }

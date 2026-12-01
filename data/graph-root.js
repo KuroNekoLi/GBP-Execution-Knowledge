@@ -12,7 +12,10 @@ registerData("graph-root", {
     "checkerApprove",
     "approveCheck",
     "approveFinal",
-    "approveSave"
+    "approveSave",
+    "matrix",
+    "slab",
+    "response"
   ],
   "review": "lifecycleReview"
 });

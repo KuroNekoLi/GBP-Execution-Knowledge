@@ -60,9 +60,42 @@ registerData("evidence/references", {
     "inp": "Tasklet 組成的資料物件",
     "out": "Oracle 持久化資料（成功路徑）",
     "note": "資料結構延伸，不是主流程後的第二次保存。Oracle 資料列在主圖各自的保存節點下檢視。save 不等於 commit。",
-    "source": "KB26 §5；KB31 §3",
+    "source": "KB26 §5；KB31 §3；v12 P09–10",
     "extra": "",
-    "kind": "既有靜態研究"
+    "kind": "既有靜態研究",
+    "examples": [
+      {
+        "title": "同一筆交易的不同識別碼",
+        "columns": [
+          "機制",
+          "TXN-001 教學識別",
+          "責任"
+        ],
+        "rows": [
+          [
+            "EJ",
+            "900001",
+            "保存交易資料"
+          ],
+          [
+            "Queue Master",
+            "501",
+            "識別核決工作與政策參照"
+          ],
+          [
+            "Authorizer Detail",
+            "701（關聯 Queue 501）",
+            "保存核決要求及狀態"
+          ],
+          [
+            "User BPM Task",
+            "獨立引擎 Task ID",
+            "保存流程位置"
+          ]
+        ],
+        "note": "不以 Queue ID 直接等同 Task ID；以交易關聯與流程實例分別核對。"
+      }
+    ]
   },
   "join": {
     "tech": "三欄關聯 / Oracle SELECT",
@@ -98,7 +131,7 @@ registerData("evidence/references", {
     "inp": "AUTH002 正常完成後的服務編排",
     "out": "summary → authorization（正常成功路徑）",
     "note": "Queue ID 並非 Task ID；中間狀態圖不代表獨立已 commit 的 Oracle 快照。",
-    "source": "v7 P10、P14；既有 Confirm v186；CodePilot GBP KB15 §§13、22–23 · BAR 9.8.2.6 process_bar_018 / WFMSRV0022",
+    "source": "v7 P10、P14；既有 Confirm v186；CodePilot GBP KB15 §§13、22–23 · BAR 9.8.2.6 process_bar_018 / WFMSRV0022；v12 P10",
     "extra": "",
     "examples": [
       {
@@ -125,7 +158,7 @@ registerData("evidence/references", {
             "authorization"
           ]
         ],
-        "note": "示意正常成功分支。"
+        "note": "教學上的正常成功路徑；中間狀態非獨立提交快照。"
       }
     ],
     "kind": "既有靜態研究與教學示例",

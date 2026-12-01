@@ -186,7 +186,7 @@ registerData("flow-index", {
       "node": "authwf"
     },
     {
-      "title": "查詢核決要求",
+      "title": "取得這筆交易的核決要求",
       "tech": "BB_0001 · UMS",
       "path": [
         "maker-submit",
@@ -197,7 +197,7 @@ registerData("flow-index", {
       "node": "initialQuery"
     },
     {
-      "title": "依 Path 分組",
+      "title": "依核決路徑分組",
       "tech": "groupApproversByMatrixPathId()",
       "path": [
         "maker-submit",
@@ -208,7 +208,7 @@ registerData("flow-index", {
       "node": "group"
     },
     {
-      "title": "逐 Path 建立並保存",
+      "title": "建立各 Path 的核決工作",
       "tech": "Per Path · 迴圈",
       "path": [
         "maker-submit",
@@ -219,7 +219,7 @@ registerData("flow-index", {
       "node": "pathLoop"
     },
     {
-      "title": "組成初始查詢條件",
+      "title": "整理交易的核決查詢條件",
       "tech": "ApproverRequestMessage",
       "path": [
         "maker-submit",
@@ -231,7 +231,7 @@ registerData("flow-index", {
       "node": "request"
     },
     {
-      "title": "向 UMS 查詢初始資格",
+      "title": "取得初始核決要求",
       "tech": "fetchInitAuthorizersFromAuthMatrix()",
       "path": [
         "maker-submit",
@@ -243,7 +243,7 @@ registerData("flow-index", {
       "node": "ums"
     },
     {
-      "title": "建立 Master",
+      "title": "組成核決工作主紀錄",
       "tech": "buildHbcTxnAuthQueueDtl()",
       "path": [
         "maker-submit",
@@ -255,7 +255,7 @@ registerData("flow-index", {
       "node": "masterBuild"
     },
     {
-      "title": "保存 Master",
+      "title": "保存核決工作主紀錄",
       "tech": "Queue Master persistence · offset 331",
       "path": [
         "maker-submit",
@@ -267,7 +267,7 @@ registerData("flow-index", {
       "node": "masterSave"
     },
     {
-      "title": "建立對應 Detail",
+      "title": "建立對應核決明細",
       "tech": "insertAuthorizersFromTransactionAuthMatrix()",
       "path": [
         "maker-submit",
@@ -292,7 +292,7 @@ registerData("flow-index", {
       "node": "stageInfo"
     },
     {
-      "title": "保存 Detail",
+      "title": "保存核決要求與狀態",
       "tech": "saveHbcTxnAuthQueueAuthrzDtl()",
       "path": [
         "maker-submit",

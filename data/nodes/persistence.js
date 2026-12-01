@@ -1,14 +1,19 @@
 registerData("nodes/persistence", {
   "convert": {
     "title": "將核決要求轉換成交易核決工作",
-    "desc": "UMS 回傳的是規則，還不是 Oracle 中這筆交易的待核決工作。Tasklet 要按 Path 整理並組成可保存資料。",
+    "desc": "初始核決要求是政策資料。BAR 按 Path 整理後，先保存代表本輪工作及政策參照的 Master，再建立對應的 Authorizer Detail，讓 Checker 有可處理的工作。",
     "children": [],
     "relation": "data",
     "related": [
       "group",
       "pathLoop",
       "masterBuild",
-      "detailBuild"
+      "detailBuild",
+      "matrix",
+      "response",
+      "masterRow",
+      "detailRow",
+      "navigate"
     ]
   },
   "group": {
@@ -33,12 +38,15 @@ registerData("nodes/persistence", {
   },
   "masterBuild": {
     "title": "建立核決工作主紀錄",
-    "desc": "針對回傳的 Path 分組組成主紀錄，保存交易識別、Exception ID 與 Matrix / Path / Version 參照。",
+    "desc": "為這筆交易與回傳 Path 建立工作主紀錄：TXN-001 的教學 Queue 501 記錄 Matrix 1001／Path 1 等政策參照。",
     "children": [
       "masterSeq"
     ],
     "relation": "data",
-    "related": []
+    "related": [
+      "masterRow",
+      "detailBuild"
+    ]
   },
   "masterSeq": {
     "title": "取得新的 Queue ID",
@@ -68,13 +76,16 @@ registerData("nodes/persistence", {
   },
   "detailBuild": {
     "title": "建立具體核決明細",
-    "desc": "根據 Approver 與 stageInfoMap 形成具體的 Stage、Level、所需人數與初始狀態。",
+    "desc": "從 Approver 與 stageInfoMap 取得階段、資格、人數和指派資訊，以 Queue 501 關聯具體明細 701。尚未核准的正常示例為 Pending。",
     "children": [
       "stageInfo",
       "detailSave"
     ],
     "relation": "sequence",
-    "related": []
+    "related": [
+      "detailRow",
+      "join"
+    ]
   },
   "stageInfo": {
     "title": "取得階段的核決條件",

@@ -8,13 +8,18 @@ registerData("nodes/requirements", {
   },
   "ums": {
     "title": "向 UMS 查詢這筆交易的核決要求",
-    "desc": "目前只有交易資料，還不知道核決資格與人數。初始查詢以 Stage 1 的交易條件取得適用核決要求。",
+    "desc": "UMS 根據交易條件取得初始核決要求。Slab 負責匹配適用政策，Matrix 描述 Path、Stage、Level、Count；結果供 BAR 建立本筆交易的 Queue，尚未建立工作或 User Task。",
     "children": [
       "dispatch",
       "response"
     ],
     "relation": "data",
-    "related": []
+    "related": [
+      "slab",
+      "matrix",
+      "response",
+      "convert"
+    ]
   },
   "dispatch": {
     "title": "執行 UMS 初始資格查詢",
@@ -28,7 +33,7 @@ registerData("nodes/requirements", {
   },
   "slab": {
     "title": "找出適用的 Matrix",
-    "desc": "Slab 根據交易條件選擇適用的 Matrix；不是直接指定哪位 Checker 核准。",
+    "desc": "Slab 描述政策適用條件，例如交易碼、金額、幣別與相關上下文；匹配結果參照 Matrix，不是直接指定核准人員。",
     "children": [],
     "relation": "data",
     "related": [
@@ -37,30 +42,39 @@ registerData("nodes/requirements", {
   },
   "matrix": {
     "title": "讀取核決規則",
-    "desc": "依適用 Matrix 取得 Path、Stage、Level、要求人數等規則。",
+    "desc": "Matrix 描述核決政策：Path 是核決路徑，Stage 是核決階段，Level 是資格，Count 是要求人數。要求一位核決者不代表只有一位候選人。",
     "children": [],
     "relation": "data",
     "related": [
-      "response"
+      "response",
+      "slab",
+      "checkerQueue",
+      "stageInfo"
     ]
   },
   "response": {
     "title": "回傳初始核決要求",
-    "desc": "UMS 回傳建立 Queue 所需資料，例如 Matrix ID、Version、Approver 與 Stage 資訊。此時仍未建立 Queue。",
+    "desc": "把適用的 Matrix ID、Version、Path、初始 Stage、資格與人數等要求回傳 BAR。這是規則運算結果，不是已保存的核決紀錄。",
     "children": [],
     "relation": "data",
     "related": [
-      "convert"
+      "convert",
+      "group",
+      "masterBuild",
+      "detailBuild"
     ]
   },
   "initialQuery": {
     "title": "查詢核決要求",
-    "desc": "BAR Tasklet 組成查詢條件，再取得初始核決規則。",
+    "desc": "建立核決工作之前，BAR 必須知道這筆交易適用哪套政策、目前階段需要什麼資格及多少人。先組成查詢條件，再由 UMS 取得初始核決要求。",
     "children": [
       "request",
       "ums"
     ],
     "relation": "sequence",
-    "related": []
+    "related": [
+      "matrix",
+      "convert"
+    ]
   }
 });
