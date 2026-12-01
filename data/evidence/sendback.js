@@ -44,7 +44,31 @@ registerData("evidence/sendback", {
       "conditional": [
         "bpm-advance"
       ]
-    }
+    },
+    "examples": [
+      {
+        "title": "2026-11-30 DEV Task／Audit 配對",
+        "columns": [
+          "統計母體",
+          "既有觀察"
+        ],
+        "rows": [
+          [
+            "authorization 歷史 Task",
+            "847；767 Open 且無 Assignee；80 有 Assignee 且結束"
+          ],
+          [
+            "Send Back 配對",
+            "80／80 有 Assignee 的 Task 對應退回 Audit，接續 Maker"
+          ],
+          [
+            "反向 Audit",
+            "476 Approve、150 Reject、80 Send Back；配對有 Assignee Task 為 0／0／80"
+          ]
+        ],
+        "note": "Task 與 Audit 是不同統計單位；不代表所有 Approve／Reject 都 Open，也不證明個案根因。"
+      }
+    ]
   },
   "sendBackDestination": {
     "tech": "User BPM v146 · menuInitiation gateway",

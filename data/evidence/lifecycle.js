@@ -57,7 +57,7 @@ registerData("evidence/lifecycle", {
   },
   "lifecycleReview": {
     "tech": "Queue / EJ / User BPM",
-    "source": "KB19 §2、§7；KB36；2026-11-30 DEV 2144／2725；v12 P21、P28–30",
+    "source": "KB19 §2、§7；KB36；2026-11-30 DEV 2144／2725；v12 P21、P28–30；GBP Authorization Matrix v12（概念教材）",
     "kind": "既有研究與教學概念",
     "note": "下表為不同動作的歷史觀測，不隨畫布切換而變成實際交易結果。BFF End 不等於 User BPM End。未取得完整同筆 Runtime Trace。",
     "inp": "",
@@ -111,6 +111,103 @@ registerData("evidence/lifecycle", {
           ]
         ],
         "note": "歷史案例與未驗證情境分開；非即時 SQL。"
+      }
+    ]
+  },
+  "architectureRoles": {
+    "tech": "Authorization Matrix / Authorization Queue / Electronic Journal / User BPM",
+    "source": "KB19；KB28 §1–2；KB31；User BPM v146；GBP Authorization Matrix v12（概念教材）",
+    "kind": "既有研究與教學概念",
+    "note": "同一 BPMN 位置可套用不同核決政策；Matrix 不直接完成 Activiti Task，BFF End 也不等於 User BPM End。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "examples": [
+      {
+        "title": "四種機制的責任",
+        "columns": [
+          "機制",
+          "回答的問題",
+          "資料／效果"
+        ],
+        "rows": [
+          [
+            "Matrix",
+            "誰符合資格、需要多少人？",
+            "Slab、Path、Stage、Level、Count"
+          ],
+          [
+            "Queue",
+            "誰可接手、目前核決結果？",
+            "Master / Detail、ACTION_VAL"
+          ],
+          [
+            "EJ",
+            "交易內容與業務狀態？",
+            "交易資料、STATUS_VAL"
+          ],
+          [
+            "User BPM",
+            "目前流程位置？",
+            "Process Instance、Task"
+          ]
+        ],
+        "note": "以責任區分資料，不是服務執行順序。"
+      },
+      {
+        "title": "兩次主要交接",
+        "columns": [
+          "時點",
+          "BFF／BAR 協調"
+        ],
+        "rows": [
+          [
+            "Maker 送審",
+            "取得政策 → 建立 Queue → 依 BPMN 導航至 authorization"
+          ],
+          [
+            "Checker 決策",
+            "依動作檢核、更新核決與 EJ、按需要進行流程導航"
+          ]
+        ],
+        "note": "正常需核決的選定路徑；分支與提交邊界依研究證據。"
+      }
+    ]
+  },
+  "fourEye": {
+    "tech": "4-Eye / N-Eye / N-Step",
+    "source": "KB28 §1、§6；KB30 Recovery 補證；KB32；GBP Authorization Matrix v12（概念教材）",
+    "kind": "既有研究與教學概念",
+    "note": "TXN-001 教學假設為禁止自核、精確 Level 2 且其他資格符合；6-Eye 等延伸模式不能只用 Queue 筆數判定獨立自然人。未全面驗證所有 API 權限與多階實作。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "examples": [
+      {
+        "title": "不同維度",
+        "columns": [
+          "維度",
+          "本例",
+          "不要混淆"
+        ],
+        "rows": [
+          [
+            "N-Step",
+            "captureForm → summary → authorization",
+            "流程位置與步驟數"
+          ],
+          [
+            "4-Eye",
+            "Maker A + Checker B 或 D 其中一位",
+            "兩個獨立角色，不是兩個步驟"
+          ],
+          [
+            "多輪核決",
+            "退回後再 Confirm",
+            "多個 Queue／Task 不等於多人核決"
+          ]
+        ],
+        "note": "候選人數、實際核決者數量、階段數與核決輪次必須區分。"
       }
     ]
   }

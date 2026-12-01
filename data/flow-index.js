@@ -612,7 +612,7 @@ registerData("flow-index", {
     },
     {
       "title": "認領核決工作",
-      "tech": "BOA_AUTH_007 · Claim",
+      "tech": "BOA_AUTH_007 · /authorization/queue/claimOrUnclaim",
       "path": [
         "checker",
         "claim"

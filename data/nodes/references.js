@@ -10,7 +10,9 @@ registerData("nodes/references", {
     "relation": "sequence",
     "related": [
       "bff",
-      "navigate"
+      "navigate",
+      "architectureRoles",
+      "fourEye"
     ]
   },
   "need": {
@@ -66,7 +68,9 @@ registerData("nodes/references", {
     "related": [
       "evidence",
       "persist",
-      "convert"
+      "convert",
+      "architectureRoles",
+      "queueStateLifecycle"
     ]
   },
   "evidence": {

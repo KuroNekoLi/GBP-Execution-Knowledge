@@ -117,7 +117,9 @@ registerData("nodes/persistence", {
     "desc": "一般未核准、未認領的工作以 Pending 建立；通用保存方法還存在其他初始分支。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "queueStateLifecycle"
+    ]
   },
   "detailRow": {
     "title": "查看 Detail 資料欄位",
@@ -126,7 +128,8 @@ registerData("nodes/persistence", {
     "relation": "data",
     "related": [
       "join",
-      "action"
+      "action",
+      "queueStateLifecycle"
     ]
   }
 });

@@ -11,13 +11,41 @@ registerData("evidence/checker", {
       "layer": "business",
       "effects": [],
       "basis": "以 Checker 使用者操作為觀察點。"
-    }
+    },
+    "examples": [
+      {
+        "title": "接手交易的四個問題",
+        "columns": [
+          "操作",
+          "目的"
+        ],
+        "rows": [
+          [
+            "Queue",
+            "有哪些工作與我相關？"
+          ],
+          [
+            "View",
+            "Maker 填了什麼？目前可做什麼？"
+          ],
+          [
+            "Claim",
+            "我要接手這筆工作"
+          ],
+          [
+            "Authorize",
+            "提交核准、退回或拒絕決定"
+          ]
+        ],
+        "note": "教學順序；實際 View／Claim 次序及是否需獨立 Claim 依配置。"
+      }
+    ]
   },
   "checkerQueue": {
     "tech": "Queue Search · My / Pool",
-    "source": "GBP_P21_P22_Checker_Queue_View_Claim_Interactive.html · P21–22；GBP_KB_23 §2、§6–6.3",
+    "source": "GBP_P21_P22_Checker_Queue_View_Claim_Interactive.html · P21–22；GBP_KB_23 §2、§6–6.3；GBP Authorization Matrix v12（概念教材）",
     "kind": "既有版本靜態研究",
-    "note": "清單結果顯示可見工作。提交核決時仍依相應的操作條件判斷。",
+    "note": "My／Pool 可能重疊；依 HQL 分支、配置、角色與組織條件不同。Level 可能精確或區間比對，案例只假設精確 Level 2。清單可見性不是完整 Claim／Approve API 授權證據。",
     "inp": "",
     "out": "待核決交易清單",
     "extra": "",
@@ -27,7 +55,52 @@ registerData("evidence/checker", {
         "queue-read"
       ],
       "basis": "Checker 從 My／Pool 清單查詢可處理的工作。"
-    }
+    },
+    "examples": [
+      {
+        "title": "清單的業務問題",
+        "columns": [
+          "清單",
+          "目的",
+          "不代表"
+        ],
+        "rows": [
+          [
+            "My Queue",
+            "個人或指定工作",
+            "一定全部 Claimed"
+          ],
+          [
+            "Pool Queue",
+            "可能由我接手的候選工作",
+            "一定只含 Pending"
+          ]
+        ],
+        "note": "查詢依配置及分支，兩種清單可能重疊。"
+      },
+      {
+        "title": "為什麼不能只查 ACTION_VAL=3？",
+        "columns": [
+          "資料來源",
+          "檢核資訊"
+        ],
+        "rows": [
+          [
+            "Queue",
+            "狀態、Level、指定人員、組織"
+          ],
+          [
+            "EJ",
+            "原 Maker、業務狀態"
+          ],
+          [
+            "登入者",
+            "使用者 ID、Level、組織"
+          ]
+        ],
+        "note": "只查 Pending 會漏掉已認領工作，亦不能單靠狀態排除原 Maker、不符資格或不適合操作的交易。這是概念篩選維度，非固定 SQL 條件。"
+      }
+    ]
   },
   "checkerView": {
     "tech": "BOA_AUTH_004",
@@ -44,10 +117,10 @@ registerData("evidence/checker", {
     }
   },
   "checkerClaim": {
-    "tech": "BOA_AUTH_007 · Claim",
-    "source": "CodePilot MCP · GBP_KB_36_Claim_Task_Ownership_Enforcement.md v3 §§3–8；GBP P21–22 教材",
+    "tech": "BOA_AUTH_007 · /authorization/queue/claimOrUnclaim",
+    "source": "CodePilot MCP · GBP_KB_36_Claim_Task_Ownership_Enforcement.md v3 §§3–8；GBP P21–22 教材；2026-11-30 DEV 2741；GBP Authorization Matrix v12（概念教材）",
     "kind": "既有版本靜態研究",
-    "note": "Queue Claim 和 Activiti Task Claim 由不同機制處理。認領後仍須提交核決。",
+    "note": "Queue Claim／Unclaim 與 Activiti Task Claim 為不同機制。一般已查路徑未見明示獨立 Activiti Claim；不是所有部署必然不聯動。",
     "inp": "交易與待處理工作",
     "out": "依操作條件更新工作分派",
     "extra": "",
@@ -365,5 +438,134 @@ registerData("evidence/checker", {
       "effects": [],
       "basis": "標記 v187 模型上安排此服務的位置。外部業務結果須再查該交易的配置及執行證據。"
     }
+  },
+  "queueStateLifecycle": {
+    "tech": "HBC_TXN_AUTH_QUEUE_AUTHRZ_DTL.ACTION_VAL",
+    "source": "KB26 §5；KB31 §3；KB28 §1；GBP Authorization Matrix v12（概念教材）",
+    "kind": "既有研究與教學概念",
+    "note": "只描述已查常見狀態與正常教學轉移，不是完整狀態機；Parked 為擱置，轉入／轉出條件須另核。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "examples": [
+      {
+        "title": "工作狀態",
+        "columns": [
+          "值",
+          "名稱",
+          "含義"
+        ],
+        "rows": [
+          [
+            "3",
+            "Pending",
+            "等待處理"
+          ],
+          [
+            "7",
+            "Claimed",
+            "已認領，尚未核決"
+          ],
+          [
+            "1",
+            "Approved",
+            "核准"
+          ],
+          [
+            "2",
+            "Rejected",
+            "拒絕"
+          ],
+          [
+            "6",
+            "Send Back",
+            "退回"
+          ],
+          [
+            "9",
+            "Parked",
+            "擱置"
+          ]
+        ],
+        "note": "例：Claim 3→7；Unclaim 7→3；所選正常核決 7→1／2／6。非完整轉移規則。"
+      },
+      {
+        "title": "同樣的數字，不同資料語境",
+        "columns": [
+          "欄位／參數",
+          "值 1"
+        ],
+        "rows": [
+          [
+            "Queue ACTION_VAL",
+            "Approved"
+          ],
+          [
+            "EJ STATUS_VAL",
+            "Pending Authorization"
+          ],
+          [
+            "Request action",
+            "Approve 動作"
+          ]
+        ],
+        "note": "不可用同一數字直接互推交易或流程結果。"
+      }
+    ]
+  },
+  "claimBoundary": {
+    "tech": "AUTHORIZER_ID / ACTION_VAL / ASSIGNEE_ / CLAIM_TIME_ / END_TIME_",
+    "source": "KB36；KB04 附錄 M；2026-11-30 BARGADEV20 既有唯讀查詢；GBP Authorization Matrix v12（概念教材）",
+    "kind": "既有研究與教學概念",
+    "note": "2741 的既有查詢支持一般 Queue Claim／Unclaim 可獨立運作。未全面驗證全部競態、權限及部署配置；獨立 Activiti Claim API 仍存在。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "examples": [
+      {
+        "title": "TXN-001 教學假設",
+        "columns": [
+          "時點",
+          "業務 Queue",
+          "User BPM Task"
+        ],
+        "rows": [
+          [
+            "Claim 前",
+            "Pending (3)",
+            "authorization Open；ASSIGNEE_=NULL"
+          ],
+          [
+            "B Claim 後",
+            "Claimed (7)；AUTHORIZER_ID=B",
+            "authorization Open；ASSIGNEE_=NULL"
+          ],
+          [
+            "B Unclaim 後",
+            "Pending (3)",
+            "authorization Open；ASSIGNEE_=NULL"
+          ]
+        ],
+        "note": "例中 B、D 均符合資格；認領後尚未提交決定。"
+      },
+      {
+        "title": "DEV 2741 歷史觀察",
+        "columns": [
+          "證據",
+          "結果"
+        ],
+        "rows": [
+          [
+            "Queue Audit",
+            "3 次 Claim、2 次 Unclaim"
+          ],
+          [
+            "同筆 Task",
+            "ASSIGNEE_、CLAIM_TIME_、END_TIME_ 均 NULL"
+          ]
+        ],
+        "note": "2026-11-30 既有快照；不是本輪 SQL。"
+      }
+    ]
   }
 });

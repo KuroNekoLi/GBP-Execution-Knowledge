@@ -49,7 +49,9 @@ registerData("nodes/requirements", {
       "response",
       "slab",
       "checkerQueue",
-      "stageInfo"
+      "stageInfo",
+      "architectureRoles",
+      "fourEye"
     ]
   },
   "response": {

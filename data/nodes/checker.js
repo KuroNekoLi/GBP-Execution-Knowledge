@@ -1,35 +1,51 @@
 registerData("nodes/checker", {
   "checker": {
     "title": "Checker 接手交易",
-    "desc": "Maker 成功送審後，Checker 查找待核決工作、檢視交易，依情境認領。核決提交是下一個母流程步驟。",
+    "desc": "Maker 已送審，Checker 接手既有工作。Queue 查找、View 檢視、Claim 認領、Authorize 核決回答四個不同問題；看見工作不等於取得工作，更不等於核決完成。",
     "children": [],
     "relation": "data",
     "related": [
       "navigate",
       "checkerClaim",
-      "checkerApprove"
+      "checkerApprove",
+      "checkerQueue",
+      "checkerView",
+      "queueStateLifecycle",
+      "fourEye"
     ]
   },
   "checkerQueue": {
     "title": "查找待核決工作",
-    "desc": "由個人或待認領清單找到符合查詢條件的工作。",
+    "desc": "My Queue 關心與自己相關或指定的工作；Pool Queue 關心可能接手的候選工作。查詢同時考慮 Queue、EJ 及登入者條件，不是只篩選 ACTION_VAL。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "matrix",
+      "queueStateLifecycle",
+      "checkerClaim",
+      "fourEye"
+    ]
   },
   "checkerView": {
     "title": "檢視核決交易",
-    "desc": "開啟單筆核決詳情，檢視交易內容、核決工作及操作狀態。",
+    "desc": "開啟單筆核決詳情，檢視 EJ 交易資料、核決工作及操作旗標。檢視不是 Claim，也不是核決完成。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "checkerQueue",
+      "checkerClaim"
+    ]
   },
   "checkerClaim": {
     "title": "認領核決工作",
-    "desc": "本圖選取需要認領的情境。Claim 更新 Authorization Queue 的工作分派。",
+    "desc": "Claim 認領業務 Queue；Unclaim 釋放工作。正常情境更新 ACTION_VAL／AUTHORIZER_ID，但不必同步改變 Activiti ASSIGNEE_。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "queueStateLifecycle",
+      "claimBoundary",
+      "sendBackComplete"
+    ]
   },
   "checkerApprove": {
     "title": "提交核決決定",
@@ -71,7 +87,10 @@ registerData("nodes/checker", {
     "desc": "解析核決動作：1 → approve、2 → reject、6 → sendBack。三者為互斥情境，不依序執行。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "queueStateLifecycle",
+      "rejectCompare"
+    ]
   },
   "approveCheck": {
     "title": "預判核決要求是否滿足",
@@ -191,6 +210,31 @@ registerData("nodes/checker", {
     "related": [
       "approveBpmBoundary",
       "lifecycleReview"
+    ]
+  },
+  "queueStateLifecycle": {
+    "title": "ACTION_VAL：核決明細的工作狀態",
+    "desc": "ACTION_VAL 屬於 Authorizer Detail，記錄核決工作進度；與 EJ STATUS_VAL、Request action、Activiti Task 欄位是不同語境。",
+    "children": [],
+    "relation": "data",
+    "related": [
+      "action",
+      "detailRow",
+      "checkerQueue",
+      "checkerClaim",
+      "approveDecide"
+    ]
+  },
+  "claimBoundary": {
+    "title": "Queue Claim／Unclaim 與 Activiti Claim",
+    "desc": "業務工作歸屬與引擎任務歸屬獨立。Queue 認領不等於 Activiti Claim；引擎 Claim 也不等於 Complete。",
+    "children": [],
+    "relation": "data",
+    "related": [
+      "checkerClaim",
+      "queueStateLifecycle",
+      "sendBackComplete",
+      "approveBpmBoundary"
     ]
   }
 });

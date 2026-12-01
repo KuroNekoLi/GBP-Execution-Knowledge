@@ -149,7 +149,7 @@ registerData("catalog", {
   "checkerClaim": {
     "group": "checker",
     "title": "認領核決工作",
-    "tech": "BOA_AUTH_007 · Claim",
+    "tech": "BOA_AUTH_007 · /authorization/queue/claimOrUnclaim",
     "layer": "business",
     "effects": [
       "queue-assign"
@@ -372,6 +372,16 @@ registerData("catalog", {
       "notify"
     ]
   },
+  "queueStateLifecycle": {
+    "group": "checker",
+    "title": "ACTION_VAL：核決明細的工作狀態",
+    "tech": "HBC_TXN_AUTH_QUEUE_AUTHRZ_DTL.ACTION_VAL"
+  },
+  "claimBoundary": {
+    "group": "checker",
+    "title": "Queue Claim／Unclaim 與 Activiti Claim",
+    "tech": "AUTHORIZER_ID / ACTION_VAL / ASSIGNEE_ / CLAIM_TIME_ / END_TIME_"
+  },
   "root": {
     "group": "entry",
     "title": "BOA_AUTH_002 如何建立 Authorization Queue？",
@@ -501,6 +511,16 @@ registerData("catalog", {
     "group": "lifecycle",
     "title": "觀察交易與流程結果",
     "tech": "Queue / EJ / User BPM"
+  },
+  "architectureRoles": {
+    "group": "lifecycle",
+    "title": "Authorization Matrix 與 User BPM 如何協作？",
+    "tech": "Authorization Matrix / Authorization Queue / Electronic Journal / User BPM"
+  },
+  "fourEye": {
+    "group": "lifecycle",
+    "title": "4-Eye 與 N-Step 的差異",
+    "tech": "4-Eye / N-Eye / N-Step"
   },
   "convert": {
     "group": "persistence",

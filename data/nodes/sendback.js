@@ -21,7 +21,8 @@ registerData("nodes/sendback", {
     "related": [
       "checkerClaim",
       "sendBackDestination",
-      "sendBackRound"
+      "sendBackRound",
+      "claimBoundary"
     ]
   },
   "sendBackDestination": {

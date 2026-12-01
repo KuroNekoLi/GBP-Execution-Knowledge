@@ -130,7 +130,7 @@ registerData("evidence/references", {
     "tech": "BOA_BPM_008 · Navigate",
     "inp": "AUTH002 正常完成後的服務編排",
     "out": "summary → authorization（正常成功路徑）",
-    "note": "Queue ID 並非 Task ID；中間狀態圖不代表獨立已 commit 的 Oracle 快照。",
+    "note": "Queue ID 並非 Task ID；中間狀態圖不代表獨立已 commit 的 Oracle 快照。 v146 正常需核決路徑：完成 summary Task 後由 authorizationRequired 決定進入 authorization，沿用同一 Instance；EJ 待核決與 Task 位置仍需獨立核對。",
     "source": "v7 P10、P14；既有 Confirm v186；CodePilot GBP KB15 §§13、22–23 · BAR 9.8.2.6 process_bar_018 / WFMSRV0022；v12 P10",
     "extra": "",
     "examples": [
