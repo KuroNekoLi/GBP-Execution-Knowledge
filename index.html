@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GBP 執行流程知識庫</title>
+  <link rel="stylesheet" href="app/styles.css">
+  <script defer src="app/data.js"></script>
+  <script defer src="app/layout.js"></script>
+  <script defer src="app/canvas.js"></script>
+  <script defer src="app/render.js"></script>
+  <script defer src="app/main.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="graph-title">
+      <strong id="graph-title">GBP 執行流程知識庫</strong>
+      <span id="graph-scope"></span>
+    </div>
+    <div class="tools">
+      <button id="mark-toggle" type="button" aria-pressed="true" title="顯示或隱藏執行層與步驟效果">執行標記</button>
+      <button id="search-toggle" type="button" aria-label="搜尋流程或證據" aria-controls="search-panel" aria-expanded="false">
+        <span class="search-icon" aria-hidden="true"></span>
+      </button>
+      <button id="collapse" type="button">全部收合</button>
+      <div class="zoom">
+        <button id="zoom-out" type="button" aria-label="縮小">−</button>
+        <button id="zoom-reset" type="button" aria-label="回到起點">100%</button>
+        <button id="zoom-in" type="button" aria-label="放大">+</button>
+      </div>
+    </div>
+  </header>
+  <main id="viewport" tabindex="0" aria-label="可拖曳的執行流程圖">
+    <div id="world"><svg id="edges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div id="nodes"></div></div>
+    <p id="graph-status" role="status">載入流程中…</p>
+    <div class="graph-key" aria-label="箭頭圖例">
+      <span><i aria-hidden="true"></i>執行順序</span>
+      <span><i class="shortcut-key" aria-hidden="true"></i>主線摘要</span>
+    </div>
+    <button id="references" class="references" type="button">研究資料</button>
+  </main>
+
+  <section id="search-panel" class="drawer search-panel" aria-label="搜尋流程或證據" hidden>
+    <label for="search">搜尋流程或證據</label>
+    <input id="search" type="search" placeholder="例如 BAR、更新 EJ、推進 User BPM" autocomplete="off">
+    <div id="results" class="results" aria-live="polite"></div>
+  </section>
+  <aside id="inspector" class="drawer inspector" aria-labelledby="inspector-title" hidden>
+    <header><h2 id="inspector-title"></h2><button id="inspector-close" type="button" aria-label="關閉研究資料">×</button></header>
+    <div id="inspection"></div>
+  </aside>
+  <noscript>請啟用 JavaScript 以瀏覽流程圖。</noscript>
+</body>
+</html>

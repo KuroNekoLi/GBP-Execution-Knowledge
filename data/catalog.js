@@ -1,0 +1,683 @@
+registerData("catalog", {
+  "checker": {
+    "group": "checker",
+    "title": "Checker 核決",
+    "tech": "Checker",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "checker"
+    ]
+  },
+  "checkerQueue": {
+    "group": "checker",
+    "title": "查找待核決工作",
+    "tech": "Queue Search · My / Pool",
+    "layer": "business",
+    "effects": [
+      "queue-read"
+    ],
+    "path": [
+      "checker",
+      "queue"
+    ]
+  },
+  "checkerView": {
+    "group": "checker",
+    "title": "檢視核決交易",
+    "tech": "BOA_AUTH_004",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "checker",
+      "view"
+    ]
+  },
+  "checkerClaim": {
+    "group": "checker",
+    "title": "認領核決工作",
+    "tech": "BOA_AUTH_007 · Claim",
+    "layer": "business",
+    "effects": [
+      "queue-assign"
+    ],
+    "path": [
+      "checker",
+      "claim"
+    ]
+  },
+  "checkerApprove": {
+    "group": "checker",
+    "title": "提交 Approve",
+    "tech": "POST /transaction/authorize",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve"
+    ]
+  },
+  "approvePrepare": {
+    "group": "checker",
+    "title": "準備交易模型",
+    "tech": "BOA_EJ_006",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "prepare"
+    ]
+  },
+  "approveFetch": {
+    "group": "checker",
+    "title": "讀取既有 EJ",
+    "tech": "BOA_EJ_001",
+    "layer": "call",
+    "effects": [
+      "ej-read"
+    ],
+    "path": [
+      "checker",
+      "approve",
+      "fetch"
+    ]
+  },
+  "approveRekey": {
+    "group": "checker",
+    "title": "檢查覆核資料",
+    "tech": "BOA_REKEY_002",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "rekey"
+    ]
+  },
+  "approveDecide": {
+    "group": "checker",
+    "title": "識別核決動作",
+    "tech": "BOA_EJ_019",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "decide"
+    ]
+  },
+  "approveCheck": {
+    "group": "checker",
+    "title": "判斷是否為最終核准",
+    "tech": "BOA_AUTH_010",
+    "layer": "call",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "completion"
+    ]
+  },
+  "approveCheckFetch": {
+    "group": "checker",
+    "title": "取得交易與核決上下文",
+    "tech": "process_bar_033",
+    "layer": "bar",
+    "effects": [
+      "ej-read"
+    ],
+    "path": [
+      "checker",
+      "approve",
+      "completion",
+      "fetch"
+    ]
+  },
+  "approveCheckAllowed": {
+    "group": "checker",
+    "title": "檢查是否允許核決",
+    "tech": "AuthorizationOperationAllowedCheckDecider",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "completion",
+      "allowed"
+    ]
+  },
+  "approveRemaining": {
+    "group": "checker",
+    "title": "計算剩餘核決要求",
+    "tech": "getNextAuthorizerLevels()",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "completion",
+      "remaining"
+    ]
+  },
+  "approveCheckResult": {
+    "group": "checker",
+    "title": "回傳核決完成判斷",
+    "tech": "authCompleted → approvalCompleted",
+    "layer": "response",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "completion",
+      "result"
+    ]
+  },
+  "approveFinal": {
+    "group": "checker",
+    "title": "執行最終核准後續",
+    "tech": "approvalCompleted=yes",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "final"
+    ]
+  },
+  "approveOp3": {
+    "group": "checker",
+    "title": "執行核准業務",
+    "tech": "OPType 3",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "final",
+      "op3"
+    ]
+  },
+  "approveOp10": {
+    "group": "checker",
+    "title": "取出核准服務結果",
+    "tech": "OPType 10",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "final",
+      "op10"
+    ]
+  },
+  "approveSave": {
+    "group": "checker",
+    "title": "保存流程業務屬性",
+    "tech": "BOA_BPM_009 · Save",
+    "layer": "call",
+    "effects": [
+      "form-save",
+      "ej-write"
+    ],
+    "conditional": [
+      "ej-write"
+    ],
+    "path": [
+      "checker",
+      "approve",
+      "final",
+      "save"
+    ]
+  },
+  "approveBar": {
+    "group": "checker",
+    "title": "更新核決結果",
+    "tech": "BOA_AUTH_008_2",
+    "layer": "call",
+    "effects": [
+      "queue-write",
+      "ej-write"
+    ],
+    "conditional": [
+      "queue-write",
+      "ej-write"
+    ],
+    "path": [
+      "checker",
+      "approve",
+      "final",
+      "bar-authorize"
+    ]
+  },
+  "approveException": {
+    "group": "checker",
+    "title": "檢查核准業務例外",
+    "tech": "BOA_AUTH_003",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "final",
+      "exceptions"
+    ]
+  },
+  "approveNotify": {
+    "group": "checker",
+    "title": "送出通知（無例外）",
+    "tech": "BOA_USR_020",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "checker",
+      "approve",
+      "final",
+      "notify"
+    ]
+  },
+  "root": {
+    "group": "entry",
+    "title": "BOA_AUTH_002 如何建立 Authorization Queue？",
+    "tech": "整體業務流程"
+  },
+  "bff": {
+    "group": "entry",
+    "title": "BFF 發出建立核決工作的請求",
+    "tech": "BOA_AUTH_002",
+    "layer": "call",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "boa-auth-002"
+    ]
+  },
+  "rest": {
+    "group": "entry",
+    "title": "呼叫 BAR REST API",
+    "tech": "POST /authorization/insertIntoAuthQueue"
+  },
+  "process": {
+    "group": "entry",
+    "title": "BAR 取得交易資料並準備參數",
+    "tech": "process_BAR_011"
+  },
+  "fetch": {
+    "group": "entry",
+    "title": "取得交易資料",
+    "tech": "FetchTransactionDetails",
+    "layer": "bar",
+    "effects": [
+      "ej-read"
+    ],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "fetch"
+    ]
+  },
+  "identify": {
+    "group": "entry",
+    "title": "定位要處理的交易",
+    "tech": "Transaction ID / EJ"
+  },
+  "txnData": {
+    "group": "entry",
+    "title": "取得交易條件",
+    "tech": "Electronic Journal / Transaction Details"
+  },
+  "prepare": {
+    "group": "entry",
+    "title": "準備建立核決工作的輸入資料",
+    "tech": "ExceptionInsertionRestPrepareInput",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "prepare"
+    ]
+  },
+  "transactionRcm": {
+    "group": "entry",
+    "title": "整理交易基本資料",
+    "tech": "TransactionDetailRcm"
+  },
+  "exceptions": {
+    "group": "entry",
+    "title": "整理需要核決的項目",
+    "tech": "Exception Details"
+  },
+  "context": {
+    "group": "entry",
+    "title": "整理使用者與核決上下文",
+    "tech": "User / Unit / Authorizer"
+  },
+  "workflow": {
+    "group": "entry",
+    "title": "組成服務輸入",
+    "tech": "WorkflowInsertionRqRcm"
+  },
+  "convert": {
+    "group": "persistence",
+    "title": "將核決要求轉換成交易核決工作",
+    "tech": "AuthorizationQueueCreationTasklet"
+  },
+  "group": {
+    "group": "persistence",
+    "title": "依 Path 分組",
+    "tech": "groupApproversByMatrixPathId()",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "authwf2010",
+      "group"
+    ]
+  },
+  "pathLoop": {
+    "group": "persistence",
+    "title": "針對每個回傳 Path 建立核決工作",
+    "tech": "Per Path · 迴圈",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "authwf2010",
+      "pathLoop"
+    ]
+  },
+  "masterBuild": {
+    "group": "persistence",
+    "title": "建立核決工作主紀錄",
+    "tech": "buildHbcTxnAuthQueueDtl()",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "authwf2010",
+      "pathLoop",
+      "masterBuild"
+    ]
+  },
+  "masterSeq": {
+    "group": "persistence",
+    "title": "取得新的 Queue ID",
+    "tech": "HBC_TXN_AUTH_QUEUE_DTL_SEQ"
+  },
+  "masterSave": {
+    "group": "persistence",
+    "title": "保存核決工作主紀錄",
+    "tech": "Queue Master persistence · offset 331",
+    "layer": "bar",
+    "effects": [
+      "queue-write"
+    ],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "authwf2010",
+      "pathLoop",
+      "masterSave"
+    ]
+  },
+  "masterRow": {
+    "group": "persistence",
+    "title": "查看已保存的 Master 欄位",
+    "tech": "HBC_TXN_AUTH_QUEUE_DTL"
+  },
+  "detailBuild": {
+    "group": "persistence",
+    "title": "建立具體核決明細",
+    "tech": "insertAuthorizersFromTransactionAuthMatrix()",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "authwf2010",
+      "pathLoop",
+      "detailBuild"
+    ]
+  },
+  "stageInfo": {
+    "group": "persistence",
+    "title": "取得階段的核決條件",
+    "tech": "Approver / stageInfoMap",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "authwf2010",
+      "pathLoop",
+      "detailBuild",
+      "stageInfo"
+    ]
+  },
+  "detailSave": {
+    "group": "persistence",
+    "title": "保存核決明細",
+    "tech": "saveHbcTxnAuthQueueAuthrzDtl()",
+    "layer": "bar",
+    "effects": [
+      "queue-write"
+    ],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "authwf2010",
+      "pathLoop",
+      "detailBuild",
+      "detailSave"
+    ]
+  },
+  "detailSeq": {
+    "group": "persistence",
+    "title": "取得新的明細 ID",
+    "tech": "HBC_AUTH_QUEUE_AUTHRZ_DTL_SEQ"
+  },
+  "action": {
+    "group": "persistence",
+    "title": "決定初始核決狀態",
+    "tech": "ACTION_VAL"
+  },
+  "detailRow": {
+    "group": "persistence",
+    "title": "查看 Detail 資料欄位",
+    "tech": "HBC_TXN_AUTH_QUEUE_AUTHRZ_DTL"
+  },
+  "confirm": {
+    "group": "references",
+    "title": "定位 Confirm 中的 AUTH002",
+    "tech": "BFF Confirm v186",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "maker-submit"
+    ]
+  },
+  "need": {
+    "group": "references",
+    "title": "判斷是否需要核決",
+    "tech": "BOA_AUTH_001",
+    "layer": "call",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "need"
+    ]
+  },
+  "ej20": {
+    "group": "references",
+    "title": "取得相關交易資訊",
+    "tech": "BOA_EJ_020",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "ej20"
+    ]
+  },
+  "put": {
+    "group": "references",
+    "title": "執行交易處理",
+    "tech": "OPType 6 / Put",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "put"
+    ]
+  },
+  "persist": {
+    "group": "references",
+    "title": "將核決工作保存至 Oracle",
+    "tech": "Queue Master + Authorizer Detail"
+  },
+  "join": {
+    "group": "references",
+    "title": "如何把 Master 與 Detail 對上？",
+    "tech": "三欄關聯 / Oracle SELECT"
+  },
+  "navigate": {
+    "group": "references",
+    "title": "後續導航至等待核決",
+    "tech": "BOA_BPM_008 · Navigate",
+    "layer": "call",
+    "effects": [
+      "bpm-advance",
+      "ej-write"
+    ],
+    "path": [
+      "maker-submit",
+      "boa-bpm-008"
+    ]
+  },
+  "evidence": {
+    "group": "references",
+    "title": "真實 DEV：同一交易三輪核決",
+    "tech": "Transaction 2144"
+  },
+  "request": {
+    "group": "requirements",
+    "title": "組成初始查詢條件",
+    "tech": "ApproverRequestMessage",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "authwf2010",
+      "query",
+      "request"
+    ]
+  },
+  "ums": {
+    "group": "requirements",
+    "title": "向 UMS 查詢這筆交易的核決要求",
+    "tech": "fetchInitAuthorizersFromAuthMatrix()",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "authwf2010",
+      "query",
+      "ums"
+    ]
+  },
+  "dispatch": {
+    "group": "requirements",
+    "title": "執行 UMS 初始資格查詢",
+    "tech": "UmsService / getInitialAuthorizers()"
+  },
+  "slab": {
+    "group": "requirements",
+    "title": "找出適用的 Matrix",
+    "tech": "PRD_TXN_AUTH_SLAB_DEFN"
+  },
+  "matrix": {
+    "group": "requirements",
+    "title": "讀取核決規則",
+    "tech": "PRD_TXN_AUTH_MATRIX"
+  },
+  "response": {
+    "group": "requirements",
+    "title": "回傳初始核決要求",
+    "tech": "nextApproversList / stageInfoMap"
+  },
+  "initialQuery": {
+    "group": "requirements",
+    "title": "查詢核決要求",
+    "tech": "BB_0001 · UMS",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "authwf2010",
+      "query"
+    ]
+  },
+  "authwf": {
+    "group": "workflow",
+    "title": "執行真正的 Queue Creation",
+    "tech": "AUTHWF2010",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "maker-submit",
+      "boa-auth-002",
+      "authwf2010"
+    ]
+  },
+  "binding": {
+    "group": "workflow",
+    "title": "從 Service ID 找到執行元件",
+    "tech": "Service Binding"
+  },
+  "creationService": {
+    "group": "workflow",
+    "title": "處理服務輸入與輸出",
+    "tech": "AuthorizationQueueCreationService"
+  },
+  "adapter": {
+    "group": "workflow",
+    "title": "依服務配置分派",
+    "tech": "ADAPGENAPI"
+  },
+  "tasklet": {
+    "group": "workflow",
+    "title": "逐項建立交易核決工作",
+    "tech": "AuthorizationQueueCreationTasklet.insertIntoAuthQueue()"
+  },
+  "cleanup": {
+    "group": "workflow",
+    "title": "視條件清除既有 Queue",
+    "tech": "deleteDetailsFromQueue(transactionId, -100L)"
+  },
+  "iterate": {
+    "group": "workflow",
+    "title": "逐筆處理核決項目",
+    "tech": "insertIntoAuthDetails()"
+  },
+  "normal": {
+    "group": "workflow",
+    "title": "一般交易核決",
+    "tech": "BB_0001 · insertIntoAuthDetails()"
+  },
+  "exception": {
+    "group": "workflow",
+    "title": "其他業務例外核決",
+    "tech": "Business Exception Matrix"
+  },
+  "return": {
+    "group": "workflow",
+    "title": "回傳服務結果",
+    "tech": "BOA_AUTH_002 完成"
+  }
+});
