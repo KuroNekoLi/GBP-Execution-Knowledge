@@ -5,7 +5,7 @@ const GraphLayout = (() => {
   const column = width + 87;
   const gap = 46;
 
-  function compute(root, opened, flows, index = {}, marked = true) {
+  function compute(root, opened, flows, index = {}, marked = true, review = null) {
     const nodes = [];
     const edges = [];
     let y = 0;
@@ -48,6 +48,13 @@ const GraphLayout = (() => {
       }
     }
 
+    if (review) {
+      // A study entry, not an execution successor. No edge is created.
+      const item = { step: { node: review }, path: '@review', x: 0, y: y + 12, depth: 0, width, height: 90, review: true };
+      nodes.push(item);
+      right = Math.max(right, width);
+      y = item.y + item.height + gap;
+    }
     return {
       nodes, edges,
       width: right + 4,

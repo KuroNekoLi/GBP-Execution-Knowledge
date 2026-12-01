@@ -41,7 +41,7 @@
 3. 將 `data/graph-root.js` 的 `root` 改成新母流程 ID。保留原流程檔與研究 ID，讓索引重算新的定位路徑。
 4. 執行 `python3 tools/reindex.py`。確認展開舊流程時，最後一個可見的子步驟接回新母流程在它後面的步驟。
 
-目前根流程是 `maker-checker`，其 `maker-submit` 指向 `confirm`，`checker` 指向 `checker`。`confirm` 內的 `boa-auth-002` 繼續引用 `boa-auth-002`。若之後增加更上層流程，可依同樣方式包住 `maker-checker`。一份子流程可被多個步驟引用，搜尋會使用第一個可到達的位置。
+目前根流程是 `maker-checker`，其 `maker-submit` 指向 `confirm`，`maker-create` 指向 `maker-create`，`checker` 指向 `checker`（查找、檢視、認領），`authorize` 指向 `checker-approve`。根設定的 `review` 是獨立研究檢視入口，無執行箭頭。`confirm` 內的 `boa-auth-002` 繼續引用 `boa-auth-002`。若之後增加更上層流程，可依同樣方式包住 `maker-checker`。一份子流程可被多個步驟引用，搜尋會使用第一個可到達的位置。
 
 ## 新增子步驟及證據
 

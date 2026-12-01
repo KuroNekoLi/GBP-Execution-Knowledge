@@ -36,7 +36,7 @@
   }
 
   function draw(focusPath) {
-    const graph = GraphLayout.compute(config.root, opened, flows, index, marked);
+    const graph = GraphLayout.compute(config.root, opened, flows, index, marked, config.review);
     View.draw(graph, index, $('edges'), nodes, selected, pending, notation, marked);
     visible.clear();
     for (const item of graph.nodes) visible.set(item.path, item);
@@ -181,7 +181,12 @@
       const [page, id] = decodeURIComponent(raw).split('/');
       const alias = id?.replace(/^stage-/, '');
       const record = index[alias || page];
-      if (raw.startsWith('at=')) return await reveal(decodeURIComponent(raw.slice(3)).split('/'));
+      if (raw.startsWith('at=')) {
+        let segments = decodeURIComponent(raw.slice(3)).split('/');
+        // Preserve links shared before Checker submission became a root step.
+        if (segments[0] === 'checker' && segments[1] === 'approve') segments = ['authorize', ...segments.slice(2)];
+        return await reveal(segments);
+      }
       if (record?.path) return await reveal(record.path);
       if (alias === 'authwf' && flowIndex.flows.authwf2010?.length) return await reveal(flowIndex.flows.authwf2010);
       if (alias && record) return await showRecord(alias);

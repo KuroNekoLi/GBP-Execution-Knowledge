@@ -2,6 +2,7 @@ registerData("graph-root", {
   "root": "maker-checker",
   "title": "GBP 執行流程知識庫",
   "references": [
+    "lifecycleReview",
     "root",
     "confirm",
     "convert",
@@ -12,5 +13,6 @@ registerData("graph-root", {
     "approveCheck",
     "approveFinal",
     "approveSave"
-  ]
+  ],
+  "review": "lifecycleReview"
 });

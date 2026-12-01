@@ -1,7 +1,13 @@
 registerData("flows/maker-checker", {
   "title": "Maker／Checker 交易生命週期",
-  "summary": "需核決 · Approve 最終核准無例外路徑",
+  "summary": "新交易 · 需核決 · 最終 Approve 無例外（選定路徑）",
   "steps": [
+    {
+      "id": "maker-create",
+      "node": "makerLifecycle",
+      "detail": "maker-create",
+      "title": "Maker 建立交易"
+    },
     {
       "id": "maker-submit",
       "node": "confirm",
@@ -12,7 +18,14 @@ registerData("flows/maker-checker", {
       "id": "checker",
       "node": "checker",
       "detail": "checker",
-      "title": "Checker 核決"
+      "title": "Checker 接手交易"
+    },
+    {
+      "id": "authorize",
+      "node": "checkerApprove",
+      "detail": "checker-approve",
+      "title": "Checker 執行核決",
+      "code": "所選情境：最終 Approve"
     }
   ]
 });

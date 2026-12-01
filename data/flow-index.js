@@ -1,6 +1,9 @@
 registerData("flow-index", {
   "flows": {
     "maker-checker": [],
+    "maker-create": [
+      "maker-create"
+    ],
     "confirm": [
       "maker-submit"
     ],
@@ -36,21 +39,26 @@ registerData("flow-index", {
       "checker"
     ],
     "checker-approve": [
-      "checker",
-      "approve"
+      "authorize"
     ],
     "checker-completion": [
-      "checker",
-      "approve",
+      "authorize",
       "completion"
     ],
     "checker-final": [
-      "checker",
-      "approve",
+      "authorize",
       "final"
     ]
   },
   "steps": [
+    {
+      "title": "Maker 建立交易",
+      "tech": "Initialize / Navigate / Summary",
+      "path": [
+        "maker-create"
+      ],
+      "node": "makerLifecycle"
+    },
     {
       "title": "Maker 交易送審",
       "tech": "BFF Confirm v186",
@@ -60,12 +68,47 @@ registerData("flow-index", {
       "node": "confirm"
     },
     {
-      "title": "Checker 核決",
+      "title": "Checker 接手交易",
       "tech": "Checker",
       "path": [
         "checker"
       ],
       "node": "checker"
+    },
+    {
+      "title": "Checker 執行核決",
+      "tech": "所選情境：最終 Approve",
+      "path": [
+        "authorize"
+      ],
+      "node": "checkerApprove"
+    },
+    {
+      "title": "初始化交易與流程",
+      "tech": "Initialize · process_bar_016",
+      "path": [
+        "maker-create",
+        "initialize"
+      ],
+      "node": "makerInitialize"
+    },
+    {
+      "title": "填寫與保存交易資料",
+      "tech": "captureForm · Save / Navigate",
+      "path": [
+        "maker-create",
+        "form"
+      ],
+      "node": "makerForm"
+    },
+    {
+      "title": "進入交易確認",
+      "tech": "Navigate · summary",
+      "path": [
+        "maker-create",
+        "summary"
+      ],
+      "node": "makerSummary"
     },
     {
       "title": "判斷是否需要核決",
@@ -289,20 +332,10 @@ registerData("flow-index", {
       "node": "checkerClaim"
     },
     {
-      "title": "提交 Approve",
-      "tech": "POST /transaction/authorize",
-      "path": [
-        "checker",
-        "approve"
-      ],
-      "node": "checkerApprove"
-    },
-    {
       "title": "準備交易模型",
       "tech": "BOA_EJ_006",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "prepare"
       ],
       "node": "approvePrepare"
@@ -311,8 +344,7 @@ registerData("flow-index", {
       "title": "讀取既有 EJ",
       "tech": "BOA_EJ_001",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "fetch"
       ],
       "node": "approveFetch"
@@ -321,8 +353,7 @@ registerData("flow-index", {
       "title": "驗證覆核資料（通過）",
       "tech": "BOA_REKEY_002",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "rekey"
       ],
       "node": "approveRekey"
@@ -331,8 +362,7 @@ registerData("flow-index", {
       "title": "識別核決動作",
       "tech": "BOA_EJ_019",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "decide"
       ],
       "node": "approveDecide"
@@ -341,8 +371,7 @@ registerData("flow-index", {
       "title": "判斷是否為最終核准",
       "tech": "BOA_AUTH_010",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "completion"
       ],
       "node": "approveCheck"
@@ -351,8 +380,7 @@ registerData("flow-index", {
       "title": "執行最終核准後續",
       "tech": "approvalCompleted=yes",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "final"
       ],
       "node": "approveFinal"
@@ -361,8 +389,7 @@ registerData("flow-index", {
       "title": "取得交易與核決上下文",
       "tech": "process_bar_033",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "completion",
         "fetch"
       ],
@@ -372,8 +399,7 @@ registerData("flow-index", {
       "title": "檢查是否允許核決",
       "tech": "AuthorizationOperationAllowedCheckDecider",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "completion",
         "allowed"
       ],
@@ -383,8 +409,7 @@ registerData("flow-index", {
       "title": "計算剩餘核決要求",
       "tech": "getNextAuthorizerLevels()",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "completion",
         "remaining"
       ],
@@ -394,8 +419,7 @@ registerData("flow-index", {
       "title": "回傳核決完成判斷",
       "tech": "authCompleted → approvalCompleted",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "completion",
         "result"
       ],
@@ -405,8 +429,7 @@ registerData("flow-index", {
       "title": "執行核准業務",
       "tech": "OPType 3",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "final",
         "op3"
       ],
@@ -416,8 +439,7 @@ registerData("flow-index", {
       "title": "取出核准服務結果",
       "tech": "OPType 10",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "final",
         "op10"
       ],
@@ -427,8 +449,7 @@ registerData("flow-index", {
       "title": "保存流程業務屬性",
       "tech": "BOA_BPM_009 · Save",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "final",
         "save"
       ],
@@ -438,8 +459,7 @@ registerData("flow-index", {
       "title": "更新核決結果",
       "tech": "BOA_AUTH_008_2",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "final",
         "bar-authorize"
       ],
@@ -449,8 +469,7 @@ registerData("flow-index", {
       "title": "檢查核准業務例外",
       "tech": "BOA_AUTH_003",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "final",
         "exceptions"
       ],
@@ -460,8 +479,7 @@ registerData("flow-index", {
       "title": "送出通知（無例外）",
       "tech": "BOA_USR_020",
       "path": [
-        "checker",
-        "approve",
+        "authorize",
         "final",
         "notify"
       ],

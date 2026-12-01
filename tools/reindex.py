@@ -92,6 +92,8 @@ for lineage in read("lineage").values():
         check_node(node_id)
 for node_id in config.get("references", []):
     check_node(node_id)
+if config.get("review"):
+    check_node(config["review"])
 
 flows = {path.stem: read(f"flows/{path.stem}") for path in sorted((DATA / "flows").glob("*.js"))}
 for flow_id, flow in flows.items():

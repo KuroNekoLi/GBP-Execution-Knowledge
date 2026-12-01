@@ -3,7 +3,7 @@ registerData("evidence/checker", {
     "tech": "Checker",
     "source": "GBP_P21_P22_Checker_Queue_View_Claim_Interactive.html · P21–22；GBP_KB_23 §2、§6–6.3；CodePilot MCP · GBP KB_19_Checker與BFF的BPM執行責任分工 §2–6；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html · MODELS.v187",
     "kind": "既有版本靜態研究",
-    "note": "本圖選取有認領且 Approve 最終核准無例外的路徑。",
+    "note": "選定情境：需要認領；核決提交在下一個母流程步驟。View／Claim 順序及是否需要獨立 Claim 依配置。",
     "inp": "",
     "out": "",
     "extra": "",

@@ -1,7 +1,7 @@
 registerData("nodes/checker", {
   "checker": {
-    "title": "Checker 核決",
-    "desc": "Maker 成功送審並進入 authorization 後，Checker 查找待核決工作、檢視交易，依情境認領後提交核決。",
+    "title": "Checker 接手交易",
+    "desc": "Maker 成功送審後，Checker 查找待核決工作、檢視交易，依情境認領。核決提交是下一個母流程步驟。",
     "children": [],
     "relation": "data",
     "related": [

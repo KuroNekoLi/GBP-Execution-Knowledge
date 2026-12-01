@@ -58,7 +58,7 @@ const View = (() => {
       const title = step.title || meta?.title;
       const code = step.code || meta?.tech || '';
       const element = document.createElement('article');
-      element.className = 'graph-node' + (selected === path ? ' selected' : '') + (item.open ? ' expanded' : '');
+      element.className = 'graph-node' + (selected === path ? ' selected' : '') + (item.open ? ' expanded' : '') + (item.review ? ' review-node' : '');
       element.dataset.path = path;
       element.style.setProperty('--left', item.x + 'px');
       element.style.setProperty('--top', item.y + 'px');
@@ -66,7 +66,7 @@ const View = (() => {
       element.style.setProperty('--height', item.height + 'px');
       const layer = marked && meta?.layer;
       const effects = layer ? meta.effects : [];
-      const sequence = String(item.number).padStart(2, '0');
+      const sequence = item.review ? '研究檢視 · 非執行步驟' : String(item.number).padStart(2, '0');
       const label = [title, layer && notation.layers[layer], ...effects.map(key => effectLabel(key, notation, meta.conditional))].filter(Boolean).join('，');
       const loading = pending.has(path);
       const action = step.detail

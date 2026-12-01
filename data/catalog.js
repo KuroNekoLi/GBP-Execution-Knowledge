@@ -1,7 +1,7 @@
 registerData("catalog", {
   "checker": {
     "group": "checker",
-    "title": "Checker 核決",
+    "title": "Checker 接手交易",
     "tech": "Checker",
     "layer": "business",
     "effects": [],
@@ -53,8 +53,7 @@ registerData("catalog", {
     "layer": "bff",
     "effects": [],
     "path": [
-      "checker",
-      "approve"
+      "authorize"
     ]
   },
   "approvePrepare": {
@@ -64,8 +63,7 @@ registerData("catalog", {
     "layer": "bff",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "prepare"
     ]
   },
@@ -78,8 +76,7 @@ registerData("catalog", {
       "ej-read"
     ],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "fetch"
     ]
   },
@@ -90,8 +87,7 @@ registerData("catalog", {
     "layer": "bff",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "rekey"
     ]
   },
@@ -102,8 +98,7 @@ registerData("catalog", {
     "layer": "bff",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "decide"
     ]
   },
@@ -114,8 +109,7 @@ registerData("catalog", {
     "layer": "call",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "completion"
     ]
   },
@@ -128,8 +122,7 @@ registerData("catalog", {
       "ej-read"
     ],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "completion",
       "fetch"
     ]
@@ -141,8 +134,7 @@ registerData("catalog", {
     "layer": "bar",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "completion",
       "allowed"
     ]
@@ -154,8 +146,7 @@ registerData("catalog", {
     "layer": "bar",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "completion",
       "remaining"
     ]
@@ -167,8 +158,7 @@ registerData("catalog", {
     "layer": "response",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "completion",
       "result"
     ]
@@ -180,8 +170,7 @@ registerData("catalog", {
     "layer": "bff",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "final"
     ]
   },
@@ -192,8 +181,7 @@ registerData("catalog", {
     "layer": "bff",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "final",
       "op3"
     ]
@@ -205,8 +193,7 @@ registerData("catalog", {
     "layer": "bff",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "final",
       "op10"
     ]
@@ -224,8 +211,7 @@ registerData("catalog", {
       "ej-write"
     ],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "final",
       "save"
     ]
@@ -244,8 +230,7 @@ registerData("catalog", {
       "ej-write"
     ],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "final",
       "bar-authorize"
     ]
@@ -257,8 +242,7 @@ registerData("catalog", {
     "layer": "bff",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "final",
       "exceptions"
     ]
@@ -270,8 +254,7 @@ registerData("catalog", {
     "layer": "bff",
     "effects": [],
     "path": [
-      "checker",
-      "approve",
+      "authorize",
       "final",
       "notify"
     ]
@@ -357,6 +340,54 @@ registerData("catalog", {
     "group": "entry",
     "title": "組成服務輸入",
     "tech": "WorkflowInsertionRqRcm"
+  },
+  "makerLifecycle": {
+    "group": "lifecycle",
+    "title": "Maker 建立交易",
+    "tech": "Initialize / Navigate / Summary",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "maker-create"
+    ]
+  },
+  "makerInitialize": {
+    "group": "lifecycle",
+    "title": "初始化交易與流程",
+    "tech": "Initialize · process_bar_016",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "maker-create",
+      "initialize"
+    ]
+  },
+  "makerForm": {
+    "group": "lifecycle",
+    "title": "填寫與保存交易資料",
+    "tech": "captureForm · Save / Navigate",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "maker-create",
+      "form"
+    ]
+  },
+  "makerSummary": {
+    "group": "lifecycle",
+    "title": "進入交易確認",
+    "tech": "Navigate · summary",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "maker-create",
+      "summary"
+    ]
+  },
+  "lifecycleReview": {
+    "group": "lifecycle",
+    "title": "觀察交易與流程結果",
+    "tech": "Queue / EJ / User BPM"
   },
   "convert": {
     "group": "persistence",

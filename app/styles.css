@@ -70,6 +70,7 @@ button:hover { background: #edf5ef; }
   border-radius: 11px;
   box-shadow: 0 2px 3px #203f3110;
 }
+.graph-node.review-node { border-style: dashed; border-color: #839c90; background: #f8fbf9; }
 .graph-node.expanded { border-color: #83ac9a; background: #f8fffb; }
 .graph-node.selected { box-shadow: 0 0 0 2px #568f7d; }
 .node-action {

@@ -1,6 +1,6 @@
 registerData("flows/checker", {
-  "title": "Checker 核決",
-  "summary": "找工作 → 檢視 → 依情境認領 → 提交核決",
+  "title": "Checker 接手交易",
+  "summary": "查找 → 檢視 → 依情境認領；此處尚未提交核決。",
   "steps": [
     {
       "id": "queue",
@@ -13,11 +13,6 @@ registerData("flows/checker", {
     {
       "id": "claim",
       "node": "checkerClaim"
-    },
-    {
-      "id": "approve",
-      "node": "checkerApprove",
-      "detail": "checker-approve"
     }
   ]
 });
