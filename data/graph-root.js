@@ -23,7 +23,10 @@ registerData("graph-root", {
     "approveBpmBoundary",
     "sendBackRound",
     "makerResume",
-    "makerNextEntry"
+    "makerNextEntry",
+    "reject2686",
+    "rejectCompare",
+    "rejectBpmBoundary"
   ],
   "review": "lifecycleReview",
   "defaultScenario": "approve-yes",

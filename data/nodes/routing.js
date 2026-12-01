@@ -22,11 +22,14 @@ registerData("nodes/routing", {
   },
   "rejectRoute": {
     "title": "執行拒絕相關處理",
-    "desc": "OP4、AUTH008_1、BAR_USR_017、BOA_USR_019。",
+    "desc": "Checker 拒絕交易而非要求 Maker 修正。v187：OP4 → AUTH008_1 → BAR_USR_017 → BOA_USR_019。",
     "children": [],
     "relation": "data",
     "related": [
-      "approveDecide"
+      "approveDecide",
+      "authorizeReject",
+      "reject2686",
+      "rejectCompare"
     ]
   },
   "sendBackOp": {
@@ -66,10 +69,16 @@ registerData("nodes/routing", {
   },
   "authorizeReject": {
     "title": "處理拒絕核決結果",
-    "desc": "共用核決 REST 服務處理 reject。",
+    "desc": "共用 BAR 核決 REST 保存拒絕結果。讀取交易、通過檢核後更新核決工作；後續 EJ 與 BPM 操作依配置條件。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "rejectQueueUpdate",
+      "rejectPost",
+      "rejectBpmBoundary",
+      "reject2686",
+      "approveUpdateConcept"
+    ]
   },
   "sendBackNavigate": {
     "title": "將流程交還 Maker",

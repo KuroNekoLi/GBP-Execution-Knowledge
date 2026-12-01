@@ -45,3 +45,7 @@
 ## Phase 05 · Send Back 與重新送審
 
 展開 Send Back → Navigate，在退回工作點卡片依 v146 的 menuInitiation 選 captureForm／initiate；成功完成舊 Task 才接續新 Maker Task。Checker 通知後以不同顏色的人工接續箭頭連至 Maker 接續區（不是自動 API 呼叫）。展開 Resume、恢復表單、人工修正及依條件接續；最後的「定位既有 Maker 送審流程」按鈕只移動畫布至原 Confirm 母節點，重用既有流程與研究資料，不產生新的 Instance 或無限複製。2144 三輪實證收錄在最後的研究節點。
+
+## Phase 06 · Reject 完整流程
+
+選 Reject → 展開「處理拒絕核決結果」→ 取得交易、操作檢核、Queue 更新、條件式後續。後續子流程選 REST skipBpm=true 且抵達 5.2 的靜態配置，略過 Task 相關服務的卡片表示配置效果而非執行；EJ 若成功更新為 3。2686 歷史證據與三種核決比較從研究詳情進入，不新增虛構執行步驟或 Maker 自動接續。

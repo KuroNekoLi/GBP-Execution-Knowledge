@@ -67,6 +67,15 @@ for (const scenario of config.scenarios) {
     const collapsed=context.layout.compute(config.root,new Set(),flows,index,true,config.review,scenario.values);
     assert.ok(collapsed.edges.some(e=>e.from.path==='authorize'&&e.to.path==='maker-rework'&&e.kind==='handoff'));
   } else assert.ok(!paths.some(p=>p.startsWith('maker-rework')));
+  if(scenario.id==='reject'){
+    const b='authorize/reject/bar-authorize';
+    assert.deepEqual(direct(b),['fetch','allowed','queue-update','post']);
+    assert.deepEqual(direct(b+'/post'),['skip-bpm','ej-update']);
+    assert.ok(graph.edges.some(e=>e.from.path===b+'/post/ej-update'&&e.to.path==='authorize/reject/followup'&&e.kind==='return'));
+    assert.ok(!paths.some(p=>p.startsWith('authorize/completion')||p.startsWith('authorize/sendback')||p.startsWith('maker-rework')));
+    assert.ok(!graph.nodes.some(n=>n.path.startsWith('authorize/reject/')&&index[n.step.node]?.effects?.includes('bpm-advance')));
+    assert.ok(!graph.edges.some(e=>e.kind==='handoff'));
+  } else assert.ok(!paths.some(p=>p.startsWith('authorize/reject')));
   if(scenario.id==='approve-exception-unknown')assert.ok(!graph.edges.some(e=>e.from.path==='authorize/final/exceptions'));
   if(scenario.id==='approve-unknown')assert.ok(!graph.edges.some(e=>e.from.path==='authorize/completion/result'));
   assert.ok(graph.edges.some(e=>e.from.path==='checker/claim'&&e.to.path==='authorize'&&e.kind==='return'));

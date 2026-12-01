@@ -73,6 +73,17 @@ registerData("flow-index", {
     "checker-reject": [
       "authorize",
       "reject"
+    ],
+    "reject-bar": [
+      "authorize",
+      "reject",
+      "bar-authorize"
+    ],
+    "reject-post": [
+      "authorize",
+      "reject",
+      "bar-authorize",
+      "post"
     ]
   },
   "steps": [
@@ -1354,13 +1365,99 @@ registerData("flow-index", {
     },
     {
       "title": "處理拒絕核決結果",
-      "tech": "BOA_AUTH_008_1",
+      "tech": "BOA_AUTH_008_1 · POST /authorization/authorize · Stack 3",
       "path": [
         "authorize",
         "reject",
         "bar-authorize"
       ],
       "node": "authorizeReject",
+      "scenarios": [
+        "reject"
+      ]
+    },
+    {
+      "title": "取得原交易資料",
+      "tech": "Stack 3 · FetchTransactionDetails",
+      "path": [
+        "authorize",
+        "reject",
+        "bar-authorize",
+        "fetch"
+      ],
+      "node": "rejectFetch",
+      "scenarios": [
+        "reject"
+      ]
+    },
+    {
+      "title": "檢查交易是否允許拒絕",
+      "tech": "Stack 3 · authorization operation gate",
+      "path": [
+        "authorize",
+        "reject",
+        "bar-authorize",
+        "allowed"
+      ],
+      "node": "rejectAllowed",
+      "scenarios": [
+        "reject"
+      ]
+    },
+    {
+      "title": "保存拒絕核決結果",
+      "tech": "AuthorizationQueueUpdationService · updateAuthQueue",
+      "path": [
+        "authorize",
+        "reject",
+        "bar-authorize",
+        "queue-update"
+      ],
+      "node": "rejectQueueUpdate",
+      "scenarios": [
+        "reject"
+      ]
+    },
+    {
+      "title": "依條件處理拒絕後續",
+      "tech": "Common Stack 3 · flow_5.0–5.2",
+      "path": [
+        "authorize",
+        "reject",
+        "bar-authorize",
+        "post"
+      ],
+      "node": "rejectPost",
+      "scenarios": [
+        "reject"
+      ]
+    },
+    {
+      "title": "REST 配置略過 Task 相關操作",
+      "tech": "BusinessArchRestFlowSkip · isFromRest · skipBpm",
+      "path": [
+        "authorize",
+        "reject",
+        "bar-authorize",
+        "post",
+        "skip-bpm"
+      ],
+      "node": "rejectSkipBpm",
+      "scenarios": [
+        "reject"
+      ]
+    },
+    {
+      "title": "更新拒絕後的 EJ 業務狀態",
+      "tech": "flow_5.2 · UpdateTxnStatusFromAuthStackPrepare · UpdateTransactionDetails",
+      "path": [
+        "authorize",
+        "reject",
+        "bar-authorize",
+        "post",
+        "ej-update"
+      ],
+      "node": "rejectEJUpdate",
       "scenarios": [
         "reject"
       ]
@@ -1528,6 +1625,12 @@ registerData("flow-index", {
       "sendback-initiate"
     ],
     "checker-reject": [
+      "reject"
+    ],
+    "reject-bar": [
+      "reject"
+    ],
+    "reject-post": [
       "reject"
     ]
   }

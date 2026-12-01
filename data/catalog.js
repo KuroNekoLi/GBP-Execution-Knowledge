@@ -706,6 +706,113 @@ registerData("catalog", {
     "title": "真實 DEV：同一交易三輪核決",
     "tech": "Transaction 2144"
   },
+  "rejectFetch": {
+    "group": "reject",
+    "title": "取得原交易資料",
+    "tech": "Stack 3 · FetchTransactionDetails",
+    "layer": "bar",
+    "effects": [
+      "ej-read"
+    ],
+    "path": [
+      "authorize",
+      "reject",
+      "bar-authorize",
+      "fetch"
+    ]
+  },
+  "rejectAllowed": {
+    "group": "reject",
+    "title": "檢查交易是否允許拒絕",
+    "tech": "Stack 3 · authorization operation gate",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "authorize",
+      "reject",
+      "bar-authorize",
+      "allowed"
+    ]
+  },
+  "rejectQueueUpdate": {
+    "group": "reject",
+    "title": "保存拒絕核決結果",
+    "tech": "AuthorizationQueueUpdationService · updateAuthQueue",
+    "layer": "bar",
+    "effects": [
+      "queue-write"
+    ],
+    "conditional": [
+      "queue-write"
+    ],
+    "path": [
+      "authorize",
+      "reject",
+      "bar-authorize",
+      "queue-update"
+    ]
+  },
+  "rejectPost": {
+    "group": "reject",
+    "title": "依條件處理拒絕後續",
+    "tech": "Common Stack 3 · flow_5.0–5.2",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "authorize",
+      "reject",
+      "bar-authorize",
+      "post"
+    ]
+  },
+  "rejectSkipBpm": {
+    "group": "reject",
+    "title": "REST 配置略過 Task 相關操作",
+    "tech": "BusinessArchRestFlowSkip · isFromRest · skipBpm",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "authorize",
+      "reject",
+      "bar-authorize",
+      "post",
+      "skip-bpm"
+    ]
+  },
+  "rejectEJUpdate": {
+    "group": "reject",
+    "title": "更新拒絕後的 EJ 業務狀態",
+    "tech": "flow_5.2 · UpdateTxnStatusFromAuthStackPrepare · UpdateTransactionDetails",
+    "layer": "bar",
+    "effects": [
+      "ej-write"
+    ],
+    "conditional": [
+      "ej-write"
+    ],
+    "path": [
+      "authorize",
+      "reject",
+      "bar-authorize",
+      "post",
+      "ej-update"
+    ]
+  },
+  "rejectBpmBoundary": {
+    "group": "reject",
+    "title": "拒絕交易不等於結束 User BPM",
+    "tech": "User BPM v146 · Task Complete · Stack 3 skipBpm"
+  },
+  "reject2686": {
+    "group": "reject",
+    "title": "Transaction 2686：拒絕後 Task 仍 Open",
+    "tech": "DEV 2686 · HBC_TXN_DTL / HBC_TXN_AUTH_QUEUE_AUTHRZ_DTL / BOA_ACT_HI_TASKINST"
+  },
+  "rejectCompare": {
+    "group": "reject",
+    "title": "比較三種核決決定的結果",
+    "tech": "BFF v187 · User BPM v146 · Queue / EJ"
+  },
   "request": {
     "group": "requirements",
     "title": "組成初始查詢條件",
@@ -865,7 +972,7 @@ registerData("catalog", {
   "authorizeReject": {
     "group": "routing",
     "title": "處理拒絕核決結果",
-    "tech": "BOA_AUTH_008_1",
+    "tech": "BOA_AUTH_008_1 · POST /authorization/authorize · Stack 3",
     "layer": "call",
     "effects": [
       "queue-write",

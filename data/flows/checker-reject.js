@@ -1,6 +1,6 @@
 registerData("flows/checker-reject", {
   "title": "拒絕交易",
-  "summary": "v187 正常 Reject；無 AUTH010、無明示 Navigate。BAR 細節在 Phase 06 補充。",
+  "summary": "v187 正常 Reject：OP4 → AUTH008_1 → 非退回後續 → 通知。沒有 AUTH010 或明示 BPM008；BAR 內部選定 REST 成功且抵達 EJ 更新的概念路徑，非 2686 完整 Trace。",
   "steps": [
     {
       "id": "op4",
@@ -8,7 +8,8 @@ registerData("flows/checker-reject", {
     },
     {
       "id": "bar-authorize",
-      "node": "authorizeReject"
+      "node": "authorizeReject",
+      "detail": "reject-bar"
     },
     {
       "id": "followup",
@@ -18,5 +19,10 @@ registerData("flows/checker-reject", {
       "id": "notify",
       "node": "notifyCommon"
     }
+  ],
+  "context": [
+    "reject2686",
+    "rejectBpmBoundary",
+    "rejectCompare"
   ]
 });

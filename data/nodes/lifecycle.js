@@ -46,7 +46,9 @@ registerData("nodes/lifecycle", {
       "navigate",
       "sendBackRoute",
       "rejectRoute",
-      "approvePartial"
+      "approvePartial",
+      "reject2686",
+      "rejectCompare"
     ]
   }
 });
