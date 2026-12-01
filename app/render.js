@@ -44,7 +44,7 @@ const View = (() => {
     return tags.join('');
   }
 
-  function draw(graph, index, svg, nodeList, selected, pending, notation, marked) {
+  function draw(graph, index, svg, nodeList, selected, pending, notation, marked, decisionChoices) {
     svg.setAttribute('width', graph.width);
     svg.setAttribute('height', graph.height);
     const marker = (id, color) => `<marker id="${id}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="${color}"/></marker>`;
@@ -57,8 +57,9 @@ const View = (() => {
       const meta = index[step.node];
       const title = step.title || meta?.title;
       const code = step.code || meta?.tech || '';
+      const choices = step.decision && !step.detail ? decisionChoices(step.decision) : [];
       const element = document.createElement('article');
-      element.className = 'graph-node' + (selected === path ? ' selected' : '') + (item.open ? ' expanded' : '') + (item.review ? ' review-node' : '');
+      element.className = 'graph-node' + (selected === path ? ' selected' : '') + (item.open ? ' expanded' : '') + (item.review ? ' review-node' : '') + (choices.length ? ' decision-node' : '');
       element.dataset.path = path;
       element.style.setProperty('--left', item.x + 'px');
       element.style.setProperty('--top', item.y + 'px');
@@ -80,6 +81,22 @@ const View = (() => {
         </span>
         ${step.detail ? `<span class="expand-sign" aria-hidden="true">${loading ? '…' : item.open ? '−' : '+'}</span>` : ''}
       </button>${step.detail && (step.node || code) ? '<button class="node-evidence" type="button" aria-label="技術細節與依據" title="技術細節與依據">i</button>' : ''}`;
+      if (choices.length) {
+        const controls = document.createElement('div');
+        controls.className = 'decision-options';
+        controls.setAttribute('role', 'group');
+        controls.setAttribute('aria-label', title + '：選擇教學情境');
+        for (const choice of choices) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.scenario = choice.id;
+          button.setAttribute('aria-pressed', String(choice.active));
+          button.textContent = choice.label;
+          button.title = choice.scope;
+          controls.append(button);
+        }
+        element.append(controls);
+      }
       item.element = element;
       fragment.append(element);
     }

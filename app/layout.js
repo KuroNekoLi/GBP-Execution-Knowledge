@@ -22,7 +22,7 @@ const GraphLayout = (() => {
       const lane = project(flow, scenario).map((step, i) => ({
         step, path: parentPath ? parentPath + '/' + step.id : step.id,
         x: depth * column, depth, number: i + 1, flow, width,
-        height: marked && index[step.node]?.layer ? (index[step.node].effects.length ? 128 : 98) : 76
+        height: (marked && index[step.node]?.layer ? (index[step.node].effects.length ? 128 : 98) : 76) + (step.decision && !step.detail ? 46 : 0)
       }));
       frames.push({ lane, cursor: 0, continuation });
       return lane[0];

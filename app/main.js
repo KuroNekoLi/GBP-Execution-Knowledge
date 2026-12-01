@@ -24,51 +24,56 @@
   let searchRequest = 0;
   let evidenceRequest = 0;
   let scenario;
-  const actionLabels = { approve: 'Approve 核准', sendBack: 'Send Back 退回', reject: 'Reject 拒絕' };
-  const completionLabels = { yes: 'yes · 已滿足', no: 'no · 尚未滿足', unknown: '待查 · 停止展示' };
+  const actionLabels = { approve: 'Approve', sendBack: 'Send Back', reject: 'Reject' };
+  const completionLabels = { yes: 'yes · 已滿足', no: 'no · 未滿足', unknown: '待查' };
 
-  function setOptions(select, values, labels, selectedValue) {
-    select.replaceChildren(...values.map(v => new Option(labels[v] || v, v)));
-    select.value = selectedValue;
+  function decisionChoices(key) {
+    const all = config.scenarios || [];
+    if (key === 'authorizerAction') {
+      return [...new Set(all.map(s => s.values[key]))].map(value => {
+        const candidate = scenario.values[key] === value ? scenario : all.find(s => s.values[key] === value);
+        return { id: candidate.id, label: actionLabels[value] || value, active: scenario.values[key] === value, scope: candidate.scope };
+      });
+    }
+    if (key === 'approvalCompleted') {
+      return all.filter(s => s.values.authorizerAction === scenario.values.authorizerAction)
+        .map(s => ({ id: s.id, label: completionLabels[s.values[key]] || s.values[key], active: scenario.id === s.id, scope: s.scope }));
+    }
+    return [];
   }
 
-  function refreshScenarioControls() {
+  function refreshScenarioSummary() {
     if (!config.scenarios?.length) return;
-    const action = scenario.values.authorizerAction;
-    const alternatives = config.scenarios.filter(s => s.values.authorizerAction === action);
-    setOptions($('action-select'), [...new Set(config.scenarios.map(s => s.values.authorizerAction))], actionLabels, action);
-    const hasCompletion = alternatives.length > 1;
-    $('completion-select').hidden = $('completion-label').hidden = !hasCompletion;
-    setOptions($('completion-select'), alternatives.map(s => s.values.approvalCompleted), completionLabels, scenario.values.approvalCompleted);
-    $('scenario-scope').textContent = scenario.scope;
-    $('scenario-scope').title = scenario.scope;
     $('graph-scope').textContent = scenario.label;
+    $('graph-scope').title = scenario.scope;
   }
 
-  function selectScenario(id, locate = false) {
+  function selectScenario(id, anchorPath = null) {
     const next = config.scenarios?.find(s => s.id === id);
     if (!next || next.id === scenario.id) return;
+    const anchor = anchorPath && visible.get(anchorPath);
+    const sameAction = scenario.values.authorizerAction === next.values.authorizerAction;
     navigation++;
     pending.clear();
     closeInspector();
     setSearch(false);
-    // Keep Maker/Checker context; discard expansions under the old action.
-    for (const path of opened) if (path.startsWith('authorize/')) opened.delete(path);
+    // Preserve preceding work, including the completion subtree when only its result changes.
+    for (const path of opened) {
+      if (!path.startsWith('authorize/')) continue;
+      if (sameAction && (path === 'authorize/completion' || path.startsWith('authorize/completion/'))) continue;
+      opened.delete(path);
+    }
     scenario = next;
-    selected = null;
-    refreshScenarioControls();
+    selected = anchorPath;
+    refreshScenarioSummary();
     message('');
     draw();
-    if (locate && visible.has('authorize')) canvas.show(visible.get('authorize'));
+    const current = anchorPath && visible.get(anchorPath);
+    if (anchor && current) {
+      canvas.keepPosition(anchor, current);
+      current.element.querySelector('.decision-options [aria-pressed="true"]')?.focus({ preventScroll: true });
+    }
   }
-  $('action-select').addEventListener('change', () => {
-    const next = config?.scenarios?.find(s => s.values.authorizerAction === $('action-select').value);
-    if (next) selectScenario(next.id, true);
-  });
-  $('completion-select').addEventListener('change', () => {
-    const next = config?.scenarios?.find(s => s.values.authorizerAction === scenario.values.authorizerAction && s.values.approvalCompleted === $('completion-select').value);
-    if (next) selectScenario(next.id, true);
-  });
 
   function message(text, alert = false) {
     status.textContent = text;
@@ -83,7 +88,7 @@
 
   function draw(focusPath) {
     const graph = GraphLayout.compute(config.root, opened, flows, index, marked, config.review, scenario?.values);
-    View.draw(graph, index, $('edges'), nodes, selected, pending, notation, marked);
+    View.draw(graph, index, $('edges'), nodes, selected, pending, notation, marked, decisionChoices);
     visible.clear();
     for (const item of graph.nodes) visible.set(item.path, item);
     visible.get(focusPath)?.element.querySelector('.node-action').focus({ preventScroll: true });
@@ -254,6 +259,11 @@
   nodes.addEventListener('click', event => {
     const card = event.target.closest('.graph-node');
     if (!card) return;
+    const choice = event.target.closest('[data-scenario]');
+    if (choice) {
+      selectScenario(choice.dataset.scenario, card.dataset.path);
+      return;
+    }
     const item = visible.get(card.dataset.path);
     if (event.target.closest('.node-evidence') || !item.step.detail) {
       showRecord(item.step.node, item.step.detail);
@@ -334,13 +344,9 @@
       [config, index, notation] = await Promise.all([Data.load('graph-root'), Data.load('catalog'), Data.load('notation')]);
       scenario = config.scenarios?.find(s => s.id === config.defaultScenario) || config.scenarios?.[0] || { id: 'default', values: {} };
       const root = await loadFlow(config.root);
-      if (config.scenarios?.length) {
-        document.body.classList.add('has-scenarios');
-        document.querySelector('.scenario-bar').hidden = false;
-      }
       $('graph-title').textContent = root.title;
       $('graph-scope').textContent = [root.code, root.summary].filter(Boolean).join(' · ');
-      refreshScenarioControls();
+      refreshScenarioSummary();
       document.title = root.title + ' · ' + config.title;
       canvas.reset();
       draw();

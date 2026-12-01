@@ -221,19 +221,9 @@ code { font: .85em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-w
 .policy-stage span { color: var(--muted); font-size: .85rem; }
 .policy-arrow { text-align: center; color: var(--accent); line-height: 1.3; }
 
-
-/* One selected route, not a second canvas. */
-body.has-scenarios { --header: 6.7rem; }
-body.has-scenarios .toolbar { height: 3.8rem; }
-.scenario-bar { position: fixed; inset: 3.8rem 0 auto; height: 2.9rem; z-index: 3; display:flex; align-items:center; gap:.55rem; padding: .35rem 1.15rem; border-bottom:1px solid var(--line); background:var(--chrome); font-size:.83rem; }
-.scenario-bar label { flex:none; color:var(--muted); }
-.scenario-bar select { min-width:0; color:var(--ink); font:inherit; background:#f4f8f5; border:1px solid var(--line); border-radius:6px; padding:.28rem .45rem; }
-#scenario-scope { color:var(--muted); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-@media (max-width:650px) {
- body.has-scenarios { --header: 7.35rem; }
- body.has-scenarios .toolbar { height:3.35rem; }
- .scenario-bar { inset:3.35rem 0 auto; height:4rem; flex-wrap:wrap; align-content:center; gap:.25rem .4rem; padding:.25rem .48rem; }
- #scenario-scope { flex:0 0 100%; font-size:.72rem; }
- .scenario-bar label { font-size:.72rem; }
- .scenario-bar select { font-size:.76rem; max-width:36vw; }
-}
+/* Decision controls belong to the exact decision card, not the toolbar. */
+.graph-node.decision-node .node-action { height: calc(100% - 46px); }
+.decision-options { display:flex; gap:4px; position:absolute; left:10px; right:10px; bottom:9px; }
+.decision-options button { flex:1; min-width:0; padding:5px 3px; font-size:11px; line-height:18px; white-space:nowrap; border-color:var(--line); }
+.decision-options button[aria-pressed="true"] { background:#245c4d; border-color:#245c4d; color:white; font-weight:650; }
+.decision-options button:not([aria-pressed="true"]):hover { background:#edf5ef; }
