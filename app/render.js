@@ -17,7 +17,7 @@ const View = (() => {
       const y2 = to.y + to.height * .45;
       return `M${x1},${y1} C${x1 + 44},${y1} ${x2 - 44},${y2} ${x2},${y2}`;
     }
-    if (kind === 'return') {
+    if (kind === 'return' || (kind === 'handoff' && from.x > to.x)) {
       const x1 = from.x - 3;
       const y1 = from.y + from.height * .62;
       const x2 = to.x + to.width + 7;
@@ -48,8 +48,8 @@ const View = (() => {
     svg.setAttribute('width', graph.width);
     svg.setAttribute('height', graph.height);
     const marker = (id, color) => `<marker id="${id}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="${color}"/></marker>`;
-    svg.innerHTML = `<defs>${marker('arrow', '#315e53')}${marker('arrow-summary', '#758b95')}</defs>` +
-      graph.edges.map(edge => `<path class="edge ${edge.kind}" data-from="${esc(edge.from.path)}" data-to="${esc(edge.to.path)}" d="${edgePath(edge)}" marker-end="url(#${edge.kind === 'summary' ? 'arrow-summary' : 'arrow'})"/>`).join('');
+    svg.innerHTML = `<defs>${marker('arrow', '#315e53')}${marker('arrow-summary', '#758b95')}${marker('arrow-handoff', '#9a682c')}</defs>` +
+      graph.edges.map(edge => `<path class="edge ${edge.kind}" data-from="${esc(edge.from.path)}" data-to="${esc(edge.to.path)}" d="${edgePath(edge)}" marker-end="url(#${edge.kind === 'summary' ? 'arrow-summary' : edge.kind === 'handoff' ? 'arrow-handoff' : 'arrow'})"/>`).join('');
 
     const fragment = document.createDocumentFragment();
     for (const item of graph.nodes) {
@@ -59,7 +59,7 @@ const View = (() => {
       const code = step.code || meta?.tech || '';
       const choices = step.decision && !step.detail ? decisionChoices(step.decision) : [];
       const element = document.createElement('article');
-      element.className = 'graph-node' + (selected === path ? ' selected' : '') + (item.open ? ' expanded' : '') + (item.review ? ' review-node' : '') + (choices.length ? ' decision-node' : '');
+      element.className = 'graph-node' + (selected === path ? ' selected' : '') + (item.open ? ' expanded' : '') + (item.review ? ' review-node' : '') + (choices.length || step.revisit ? ' decision-node' : '') + (step.handoff ? ' handoff-node' : '');
       element.dataset.path = path;
       element.style.setProperty('--left', item.x + 'px');
       element.style.setProperty('--top', item.y + 'px');
@@ -95,6 +95,17 @@ const View = (() => {
           button.title = choice.scope;
           controls.append(button);
         }
+        element.append(controls);
+      }
+      if (step.revisit) {
+        const controls = document.createElement('div');
+        controls.className = 'decision-options revisit-options';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.revisit = step.revisit;
+        button.textContent = '↶ 定位既有 Maker 送審流程';
+        button.title = '僅移動畫布，不執行交易或建立新流程';
+        controls.append(button);
         element.append(controls);
       }
       item.element = element;

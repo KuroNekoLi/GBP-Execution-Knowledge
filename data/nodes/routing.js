@@ -10,11 +10,14 @@ registerData("nodes/routing", {
   },
   "sendBackRoute": {
     "title": "執行退回相關處理",
-    "desc": "OP5、AUTH008_1、BPM008 Navigate、BOA_USR_019。",
+    "desc": "OP5 → AUTH008_1 保存退回結果 → BPM008 Navigate 交還工作 → BOA_USR_019。Maker 之後主動接續，並非本次 BFF 自動重送。",
     "children": [],
     "relation": "data",
     "related": [
-      "approveDecide"
+      "approveDecide",
+      "sendBackComplete",
+      "makerRework",
+      "sendBackRound"
     ]
   },
   "rejectRoute": {
@@ -56,7 +59,10 @@ registerData("nodes/routing", {
     "desc": "共用核決 REST 服務處理 sendBack，正常後續導航另行執行。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "sendBackNavigate",
+      "sendBackRound"
+    ]
   },
   "authorizeReject": {
     "title": "處理拒絕核決結果",
@@ -67,10 +73,15 @@ registerData("nodes/routing", {
   },
   "sendBackNavigate": {
     "title": "將流程交還 Maker",
-    "desc": "退回條件成立才呼叫 Navigate；v146 可接續 captureForm 或 initiate。",
+    "desc": "BFF 發出 Navigate，BAR 在成功條件下定位、更新變數並完成舊 authorization Task，由 v146 BPMN 決定新 Maker Task。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "sendBackVariables",
+      "sendBackComplete",
+      "sendBackDestination",
+      "makerRework"
+    ]
   },
   "notifyNonSendBack": {
     "title": "執行非退回後續處理",

@@ -884,7 +884,7 @@ registerData("catalog", {
   "sendBackNavigate": {
     "group": "routing",
     "title": "將流程交還 Maker",
-    "tech": "BOA_BPM_008 · Navigate",
+    "tech": "BOA_BPM_008 · POST /bpm/process/navigate · process_bar_018",
     "layer": "call",
     "effects": [
       "bpm-advance"
@@ -920,6 +920,165 @@ registerData("catalog", {
       "authorize",
       "partial",
       "notify"
+    ]
+  },
+  "sendBackFindTask": {
+    "group": "sendback",
+    "title": "定位目前待核決工作",
+    "tech": "WFMSRV0023 · process_bar_018",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "authorize",
+      "sendback",
+      "navigate",
+      "find-task"
+    ]
+  },
+  "sendBackVariables": {
+    "group": "sendback",
+    "title": "準備退回導航參數",
+    "tech": "DefaultBarBpmRqTransform · WFMSRV0027",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "authorize",
+      "sendback",
+      "navigate",
+      "variables"
+    ]
+  },
+  "sendBackComplete": {
+    "group": "sendback",
+    "title": "完成舊 authorization Task",
+    "tech": "WFMSRV0022 · ChannelsBpmManager.claimCompleteAndFindNext",
+    "layer": "bar",
+    "effects": [
+      "bpm-advance"
+    ],
+    "conditional": [
+      "bpm-advance"
+    ],
+    "path": [
+      "authorize",
+      "sendback",
+      "navigate",
+      "complete"
+    ]
+  },
+  "sendBackDestination": {
+    "group": "sendback",
+    "title": "選擇退回的 Maker 工作點",
+    "tech": "User BPM v146 · menuInitiation gateway",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "authorize",
+      "sendback",
+      "navigate",
+      "destination"
+    ]
+  },
+  "sendBackCapture": {
+    "group": "sendback",
+    "title": "建立新的 captureForm 工作",
+    "tech": "captureForm User Task",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "authorize",
+      "sendback",
+      "navigate",
+      "capture"
+    ]
+  },
+  "sendBackInitiate": {
+    "group": "sendback",
+    "title": "建立新的 initiate 工作",
+    "tech": "initiate User Task",
+    "layer": "bar",
+    "effects": [],
+    "path": [
+      "authorize",
+      "sendback",
+      "navigate",
+      "initiate"
+    ]
+  },
+  "makerRework": {
+    "group": "sendback",
+    "title": "Maker 接續與重新送審",
+    "tech": "人工接續 · Resume / Next / Confirm",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "maker-rework"
+    ]
+  },
+  "makerFindReturned": {
+    "group": "sendback",
+    "title": "從 My Queue 找到退回交易",
+    "tech": "My Queue · EJ 交易識別",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "maker-rework",
+      "find"
+    ]
+  },
+  "makerResume": {
+    "group": "sendback",
+    "title": "讀取既有流程與工作畫面",
+    "tech": "resume_view · Task Resume / Task View",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "maker-rework",
+      "resume"
+    ]
+  },
+  "makerRestore": {
+    "group": "sendback",
+    "title": "恢復可修改的交易資料",
+    "tech": "formKey / formData · WorkFlowID",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "maker-rework",
+      "restore"
+    ]
+  },
+  "makerEditReturned": {
+    "group": "sendback",
+    "title": "Maker 修改並準備再次送審",
+    "tech": "Maker form / Next",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "maker-rework",
+      "edit"
+    ]
+  },
+  "makerNextEntry": {
+    "group": "sendback",
+    "title": "依條件接續至交易確認",
+    "tech": "PreSubmit · Navigate / Initialize · process_bar_016",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "maker-rework",
+      "next"
+    ]
+  },
+  "sendBackRound": {
+    "group": "sendback",
+    "title": "重新送審，開始新的核決輪次",
+    "tech": "Confirm · Queue Regeneration · DEV 2144",
+    "layer": "business",
+    "effects": [],
+    "path": [
+      "maker-rework",
+      "resubmit"
     ]
   },
   "authwf": {

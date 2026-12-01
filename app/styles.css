@@ -227,3 +227,11 @@ code { font: .85em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-w
 .decision-options button { flex:1; min-width:0; padding:5px 3px; font-size:11px; line-height:18px; white-space:nowrap; border-color:var(--line); }
 .decision-options button[aria-pressed="true"] { background:#245c4d; border-color:#245c4d; color:white; font-weight:650; }
 .decision-options button:not([aria-pressed="true"]):hover { background:#edf5ef; }
+
+/* Human continuation is not a BFF execution edge. */
+.edge.handoff { stroke:#9a682c; stroke-width:2; stroke-dasharray:2 4; }
+.graph-node.handoff-node { border-color:#bd9b65; background:#fffbf3; }
+.revisit-options button { color:#80551e; border-color:#bd9b65; background:#fffbf3; }
+
+.graph-key .handoff-key { border-top: 2px dotted #9a682c; }
+.graph-key span[hidden] { display:none; }

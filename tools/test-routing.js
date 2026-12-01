@@ -25,6 +25,7 @@ const expected = {
   'approve-no': ['completion','partial'],
   'approve-unknown': ['completion'],
   sendback: ['sendback'],
+  'sendback-initiate': ['sendback'],
   reject: ['reject']
 };
 const branches = {
@@ -33,6 +34,7 @@ const branches = {
   'approve-exception-unknown': ['op3','op10','save','bar-authorize','exceptions'],
   'approve-no': ['bar-authorize','followup','notify'],
   sendback: ['op5','bar-authorize','navigate','notify'],
+  'sendback-initiate': ['op5','bar-authorize','navigate','notify'],
   reject: ['op4','bar-authorize','followup','notify']
 };
 for (const scenario of config.scenarios) {
@@ -56,6 +58,15 @@ for (const scenario of config.scenarios) {
     assert.ok(graph.edges.some(e=>e.from.path==='authorize/completion/remaining/path'&&e.to.path==='authorize/completion/overall'&&e.kind==='return'));
     assert.ok(!graph.nodes.some(n=>n.path.startsWith('authorize/completion/')&&index[n.step.node]?.effects?.includes('queue-write')));
   }
+  if(scenario.values.authorizerAction==='sendBack'){
+    assert.deepEqual(direct('authorize/sendback/navigate'),['find-task','variables','complete','destination',scenario.values.menuInitiation==='yes'?'capture':'initiate']);
+    assert.deepEqual(direct('maker-rework'),['find','resume','restore','edit','next','resubmit']);
+    assert.ok(graph.edges.some(e=>e.from.path==='authorize/sendback/notify'&&e.to.path==='maker-rework'&&e.kind==='handoff'));
+    assert.ok(graph.nodes.some(n=>n.path==='maker-rework/resubmit'&&n.step.revisit==='maker-submit'));
+    assert.ok(!graph.edges.some(e=>e.from.path==='maker-rework/resubmit')); // navigation link, never automatic execution
+    const collapsed=context.layout.compute(config.root,new Set(),flows,index,true,config.review,scenario.values);
+    assert.ok(collapsed.edges.some(e=>e.from.path==='authorize'&&e.to.path==='maker-rework'&&e.kind==='handoff'));
+  } else assert.ok(!paths.some(p=>p.startsWith('maker-rework')));
   if(scenario.id==='approve-exception-unknown')assert.ok(!graph.edges.some(e=>e.from.path==='authorize/final/exceptions'));
   if(scenario.id==='approve-unknown')assert.ok(!graph.edges.some(e=>e.from.path==='authorize/completion/result'));
   assert.ok(graph.edges.some(e=>e.from.path==='checker/claim'&&e.to.path==='authorize'&&e.kind==='return'));

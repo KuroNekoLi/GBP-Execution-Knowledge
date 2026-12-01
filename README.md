@@ -41,3 +41,7 @@
 展開 AUTH010 → 計算目前及後續核決要求，可追查 Queue 運算列、Stage、Path，再接回 BAR 整體判斷及回傳。教學資料採 TXN-001／501／701，與 Phase 02 一致；預判不寫入 Approved。Stage／Path 為同一運算的概念拆解，下一 Stage 查詢有條件，不是額外 REST。
 
 結果卡片選 yes/no/待查；最終 yes 分支的 AUTH003 卡片再選 exceptionRaised=no/yes/待查。AUTH008_1／2 共用 REST，條件式更新及 Save、Task Complete 責任界線見研究詳情。例外 yes 的 AUTH009→EJ007 僅確認歷史 v187 編排位置，交易副作用待驗。正常 BB_0001、操作允許與 rekey 通過為選定前提，非完整錯誤路徑或即時模擬。
+
+## Phase 05 · Send Back 與重新送審
+
+展開 Send Back → Navigate，在退回工作點卡片依 v146 的 menuInitiation 選 captureForm／initiate；成功完成舊 Task 才接續新 Maker Task。Checker 通知後以不同顏色的人工接續箭頭連至 Maker 接續區（不是自動 API 呼叫）。展開 Resume、恢復表單、人工修正及依條件接續；最後的「定位既有 Maker 送審流程」按鈕只移動畫布至原 Confirm 母節點，重用既有流程與研究資料，不產生新的 Instance 或無限複製。2144 三輪實證收錄在最後的研究節點。

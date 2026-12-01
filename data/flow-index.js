@@ -62,6 +62,14 @@ registerData("flow-index", {
       "authorize",
       "sendback"
     ],
+    "sendback-navigate": [
+      "authorize",
+      "sendback",
+      "navigate"
+    ],
+    "maker-rework": [
+      "maker-rework"
+    ],
     "checker-reject": [
       "authorize",
       "reject"
@@ -82,6 +90,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -100,6 +109,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -118,6 +128,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -136,6 +147,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -153,6 +165,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -171,6 +184,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -189,6 +203,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -207,6 +222,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -225,6 +241,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -244,6 +261,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -263,6 +281,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -282,6 +301,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -302,6 +322,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -323,6 +344,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -344,6 +366,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -364,6 +387,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -384,6 +408,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -405,6 +430,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -426,6 +452,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -447,6 +474,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -469,6 +497,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -491,6 +520,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -509,6 +539,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -526,6 +557,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -544,6 +576,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -562,6 +595,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -580,6 +614,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -597,6 +632,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -615,6 +651,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -633,6 +670,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -651,6 +689,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -669,6 +708,7 @@ registerData("flow-index", {
         "approve-no",
         "approve-unknown",
         "sendback",
+        "sendback-initiate",
         "reject"
       ]
     },
@@ -1049,7 +1089,8 @@ registerData("flow-index", {
       ],
       "node": "sendBackRoute",
       "scenarios": [
-        "sendback"
+        "sendback",
+        "sendback-initiate"
       ]
     },
     {
@@ -1062,7 +1103,8 @@ registerData("flow-index", {
       ],
       "node": "sendBackOp",
       "scenarios": [
-        "sendback"
+        "sendback",
+        "sendback-initiate"
       ]
     },
     {
@@ -1075,18 +1117,94 @@ registerData("flow-index", {
       ],
       "node": "authorizeSendBack",
       "scenarios": [
-        "sendback"
+        "sendback",
+        "sendback-initiate"
       ]
     },
     {
       "title": "將流程交還 Maker",
-      "tech": "BOA_BPM_008 · Navigate",
+      "tech": "BOA_BPM_008 · POST /bpm/process/navigate · process_bar_018",
       "path": [
         "authorize",
         "sendback",
         "navigate"
       ],
       "node": "sendBackNavigate",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "定位目前待核決工作",
+      "tech": "WFMSRV0023 · process_bar_018",
+      "path": [
+        "authorize",
+        "sendback",
+        "navigate",
+        "find-task"
+      ],
+      "node": "sendBackFindTask",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "準備退回導航參數",
+      "tech": "DefaultBarBpmRqTransform · WFMSRV0027",
+      "path": [
+        "authorize",
+        "sendback",
+        "navigate",
+        "variables"
+      ],
+      "node": "sendBackVariables",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "完成舊 authorization Task",
+      "tech": "WFMSRV0022 · ChannelsBpmManager.claimCompleteAndFindNext",
+      "path": [
+        "authorize",
+        "sendback",
+        "navigate",
+        "complete"
+      ],
+      "node": "sendBackComplete",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "選擇退回的 Maker 工作點",
+      "tech": "User BPM v146 · menuInitiation gateway",
+      "path": [
+        "authorize",
+        "sendback",
+        "navigate",
+        "destination"
+      ],
+      "node": "sendBackDestination",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "建立新的 captureForm 工作",
+      "tech": "captureForm User Task",
+      "path": [
+        "authorize",
+        "sendback",
+        "navigate",
+        "capture"
+      ],
+      "node": "sendBackCapture",
       "scenarios": [
         "sendback"
       ]
@@ -1101,7 +1219,112 @@ registerData("flow-index", {
       ],
       "node": "notifyCommon",
       "scenarios": [
-        "sendback"
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "Maker 接續與重新送審",
+      "tech": "等待 Maker 主動接續",
+      "path": [
+        "maker-rework"
+      ],
+      "node": "makerRework",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "從 My Queue 找到退回交易",
+      "tech": "My Queue · EJ 交易識別",
+      "path": [
+        "maker-rework",
+        "find"
+      ],
+      "node": "makerFindReturned",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "讀取既有流程與工作畫面",
+      "tech": "resume_view · Task Resume / Task View",
+      "path": [
+        "maker-rework",
+        "resume"
+      ],
+      "node": "makerResume",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "恢復可修改的交易資料",
+      "tech": "formKey / formData · WorkFlowID",
+      "path": [
+        "maker-rework",
+        "restore"
+      ],
+      "node": "makerRestore",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "Maker 修改並準備再次送審",
+      "tech": "Maker form / Next",
+      "path": [
+        "maker-rework",
+        "edit"
+      ],
+      "node": "makerEditReturned",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "依條件接續至交易確認",
+      "tech": "PreSubmit · Navigate / Initialize · process_bar_016",
+      "path": [
+        "maker-rework",
+        "next"
+      ],
+      "node": "makerNextEntry",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "重新送審，開始新的核決輪次",
+      "tech": "Confirm · Queue Regeneration · DEV 2144",
+      "path": [
+        "maker-rework",
+        "resubmit"
+      ],
+      "node": "sendBackRound",
+      "scenarios": [
+        "sendback",
+        "sendback-initiate"
+      ]
+    },
+    {
+      "title": "建立新的 initiate 工作",
+      "tech": "initiate User Task",
+      "path": [
+        "authorize",
+        "sendback",
+        "navigate",
+        "initiate"
+      ],
+      "node": "sendBackInitiate",
+      "scenarios": [
+        "sendback-initiate"
       ]
     },
     {
@@ -1177,6 +1400,7 @@ registerData("flow-index", {
       "approve-no",
       "approve-unknown",
       "sendback",
+      "sendback-initiate",
       "reject"
     ],
     "maker-create": [
@@ -1186,6 +1410,7 @@ registerData("flow-index", {
       "approve-no",
       "approve-unknown",
       "sendback",
+      "sendback-initiate",
       "reject"
     ],
     "confirm": [
@@ -1195,6 +1420,7 @@ registerData("flow-index", {
       "approve-no",
       "approve-unknown",
       "sendback",
+      "sendback-initiate",
       "reject"
     ],
     "boa-auth-002": [
@@ -1204,6 +1430,7 @@ registerData("flow-index", {
       "approve-no",
       "approve-unknown",
       "sendback",
+      "sendback-initiate",
       "reject"
     ],
     "authwf2010": [
@@ -1213,6 +1440,7 @@ registerData("flow-index", {
       "approve-no",
       "approve-unknown",
       "sendback",
+      "sendback-initiate",
       "reject"
     ],
     "initial-requirements": [
@@ -1222,6 +1450,7 @@ registerData("flow-index", {
       "approve-no",
       "approve-unknown",
       "sendback",
+      "sendback-initiate",
       "reject"
     ],
     "persist-per-path": [
@@ -1231,6 +1460,7 @@ registerData("flow-index", {
       "approve-no",
       "approve-unknown",
       "sendback",
+      "sendback-initiate",
       "reject"
     ],
     "persist-detail": [
@@ -1240,6 +1470,7 @@ registerData("flow-index", {
       "approve-no",
       "approve-unknown",
       "sendback",
+      "sendback-initiate",
       "reject"
     ],
     "checker": [
@@ -1249,6 +1480,7 @@ registerData("flow-index", {
       "approve-no",
       "approve-unknown",
       "sendback",
+      "sendback-initiate",
       "reject"
     ],
     "checker-approve": [
@@ -1258,6 +1490,7 @@ registerData("flow-index", {
       "approve-no",
       "approve-unknown",
       "sendback",
+      "sendback-initiate",
       "reject"
     ],
     "checker-completion": [
@@ -1283,7 +1516,16 @@ registerData("flow-index", {
       "approve-no"
     ],
     "checker-sendback": [
-      "sendback"
+      "sendback",
+      "sendback-initiate"
+    ],
+    "sendback-navigate": [
+      "sendback",
+      "sendback-initiate"
+    ],
+    "maker-rework": [
+      "sendback",
+      "sendback-initiate"
     ],
     "checker-reject": [
       "reject"

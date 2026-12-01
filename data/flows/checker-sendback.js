@@ -1,6 +1,6 @@
 registerData("flows/checker-sendback", {
   "title": "退回 Maker",
-  "summary": "v187 正常 Send Back；退回後的人工作業與重新送審在 Phase 05 補充。",
+  "summary": "v187：保存退回結果，再明示 Navigate，後續通知。Maker 接續是下一次人工作業，不是本次 Checker 請求自動執行。",
   "steps": [
     {
       "id": "op5",
@@ -12,7 +12,8 @@ registerData("flows/checker-sendback", {
     },
     {
       "id": "navigate",
-      "node": "sendBackNavigate"
+      "node": "sendBackNavigate",
+      "detail": "sendback-navigate"
     },
     {
       "id": "notify",

@@ -20,7 +20,10 @@ registerData("graph-root", {
     "approvePathCalc",
     "approveOverall",
     "approveUpdateConcept",
-    "approveBpmBoundary"
+    "approveBpmBoundary",
+    "sendBackRound",
+    "makerResume",
+    "makerNextEntry"
   ],
   "review": "lifecycleReview",
   "defaultScenario": "approve-yes",
@@ -30,7 +33,8 @@ registerData("graph-root", {
       "values": {
         "authorizerAction": "approve",
         "approvalCompleted": "yes",
-        "exceptionRaised": "no"
+        "exceptionRaised": "no",
+        "menuInitiation": "n/a"
       },
       "label": "Approve｜最終核准",
       "scope": "v187 · rekey 通過 · approvalCompleted=yes · 無例外"
@@ -40,7 +44,8 @@ registerData("graph-root", {
       "values": {
         "authorizerAction": "approve",
         "approvalCompleted": "yes",
-        "exceptionRaised": "yes"
+        "exceptionRaised": "yes",
+        "menuInitiation": "n/a"
       },
       "label": "Approve｜業務例外",
       "scope": "v187 · rekey 通過 · approvalCompleted=yes · exceptionRaised=yes"
@@ -50,7 +55,8 @@ registerData("graph-root", {
       "values": {
         "authorizerAction": "approve",
         "approvalCompleted": "yes",
-        "exceptionRaised": "unknown"
+        "exceptionRaised": "unknown",
+        "menuInitiation": "n/a"
       },
       "label": "Approve｜例外結果待查",
       "scope": "AUTH003 後結果未確認，停止展示後續路徑；非實際終止操作"
@@ -60,7 +66,8 @@ registerData("graph-root", {
       "values": {
         "authorizerAction": "approve",
         "approvalCompleted": "no",
-        "exceptionRaised": "n/a"
+        "exceptionRaised": "n/a",
+        "menuInitiation": "n/a"
       },
       "label": "Approve｜尚未滿足",
       "scope": "v187 · rekey 通過 · approvalCompleted=no"
@@ -70,7 +77,8 @@ registerData("graph-root", {
       "values": {
         "authorizerAction": "approve",
         "approvalCompleted": "unknown",
-        "exceptionRaised": "n/a"
+        "exceptionRaised": "n/a",
+        "menuInitiation": "n/a"
       },
       "label": "Approve｜結果待查",
       "scope": "預判結果缺失／未驗證；圖停在判斷點，不當作 no"
@@ -80,17 +88,30 @@ registerData("graph-root", {
       "values": {
         "authorizerAction": "sendBack",
         "approvalCompleted": "n/a",
-        "exceptionRaised": "n/a"
+        "exceptionRaised": "n/a",
+        "menuInitiation": "yes"
       },
-      "label": "Send Back｜退回",
-      "scope": "v187 · rekey 通過 · OP5 → AUTH008 → Navigate"
+      "label": "Send Back｜回 captureForm",
+      "scope": "v187 正常退回；User BPM v146 menuInitiation=yes；Maker 人工接續為另一操作"
+    },
+    {
+      "id": "sendback-initiate",
+      "values": {
+        "authorizerAction": "sendBack",
+        "approvalCompleted": "n/a",
+        "exceptionRaised": "n/a",
+        "menuInitiation": "no"
+      },
+      "label": "Send Back｜回 initiate",
+      "scope": "v187 正常退回；User BPM v146 menuInitiation=no；非新建 Instance"
     },
     {
       "id": "reject",
       "values": {
         "authorizerAction": "reject",
         "approvalCompleted": "n/a",
-        "exceptionRaised": "n/a"
+        "exceptionRaised": "n/a",
+        "menuInitiation": "n/a"
       },
       "label": "Reject｜拒絕",
       "scope": "v187 · rekey 通過 · OP4 → AUTH008 → 通知"

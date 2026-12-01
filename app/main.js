@@ -27,12 +27,14 @@
   const decisionLabels = {
     authorizerAction: { approve: 'Approve', sendBack: 'Send Back', reject: 'Reject' },
     approvalCompleted: { yes: 'yes · 已滿足', no: 'no · 未滿足', unknown: '待查' },
-    exceptionRaised: { no: 'no · 無例外', yes: 'yes · 有例外', unknown: '待查' }
+    exceptionRaised: { no: 'no · 無例外', yes: 'yes · 有例外', unknown: '待查' },
+    menuInitiation: { yes: 'captureForm', no: 'initiate' }
   };
   const prerequisites = {
     authorizerAction: [],
     approvalCompleted: ['authorizerAction'],
-    exceptionRaised: ['authorizerAction', 'approvalCompleted']
+    exceptionRaised: ['authorizerAction', 'approvalCompleted'],
+    menuInitiation: ['authorizerAction']
   };
 
   function decisionChoices(key) {
@@ -49,6 +51,7 @@
     if (!config.scenarios?.length) return;
     $('graph-scope').textContent = scenario.label;
     $('graph-scope').title = scenario.scope;
+    $('handoff-key').hidden = scenario.values.authorizerAction !== 'sendBack';
   }
 
   function selectScenario(id, anchorPath = null) {
@@ -63,7 +66,12 @@
     setSearch(false);
     // Preserve preceding work, including the completion subtree when only its result changes.
     for (const path of opened) {
+      if (path === 'maker-rework' || path.startsWith('maker-rework/')) {
+        if (next.values.authorizerAction !== 'sendBack') opened.delete(path);
+        continue;
+      }
       if (!path.startsWith('authorize/')) continue;
+      if (sameAction && next.values.authorizerAction === 'sendBack' && (path === 'authorize/sendback' || path.startsWith('authorize/sendback/'))) continue;
       if (sameAction && (path === 'authorize/completion' || path.startsWith('authorize/completion/'))) continue;
       if (sameCompletion && path === 'authorize/final') continue;
       opened.delete(path);
@@ -264,6 +272,11 @@
   nodes.addEventListener('click', event => {
     const card = event.target.closest('.graph-node');
     if (!card) return;
+    const revisit = event.target.closest('[data-revisit]');
+    if (revisit) {
+      reveal(revisit.dataset.revisit.split('/')).catch(error => message(error.message, true));
+      return;
+    }
     const choice = event.target.closest('[data-scenario]');
     if (choice) {
       selectScenario(choice.dataset.scenario, card.dataset.path);

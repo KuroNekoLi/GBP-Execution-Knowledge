@@ -5,7 +5,7 @@ import re
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
-STEP_FIELDS = {"id", "node", "detail", "title", "code", "when", "decision"}
+STEP_FIELDS = {"id", "node", "detail", "title", "code", "when", "decision", "handoff", "revisit"}
 
 
 def read(name):
@@ -136,6 +136,12 @@ for flow_id, flow in flows.items():
             raise ValueError(f"Invalid condition: {flow_id}/{step.get('id')}")
         if "decision" in step and step["decision"] not in value_domains:
             raise ValueError(f"Unknown decision key: {flow_id}/{step['id']}")
+        if "handoff" in step and (step["handoff"] is not True or flow_id != config["root"]):
+            raise ValueError(f"Only root human handoff is supported: {flow_id}/{step['id']}")
+        if "revisit" in step:
+            valid_id(step["revisit"])
+            if step.get("detail") or step.get("decision") or step is not flow["steps"][-1]:
+                raise ValueError(f"Revisit must be a terminal leaf: {flow_id}/{step['id']}")
         key = step["id"]
         valid_id(key)
         if key in keys:
@@ -183,6 +189,10 @@ def visit(flow_id, parent, ancestors, scenario):
             "tech": step.get("code") or meta.get("tech", ""),
             "path": path, "node": node_id, "scenarios": []
         })
+        if "revisit" in step:
+            target = by_path.get((step["revisit"],))
+            if not target or sid not in target["scenarios"] or path[0] == step["revisit"]:
+                raise ValueError(f"Revisit target must be an earlier reachable root step: {'/'.join(path)}")
         if sid not in item["scenarios"]:
             item["scenarios"].append(sid)
         if node_id:

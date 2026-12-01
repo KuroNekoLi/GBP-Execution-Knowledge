@@ -27,6 +27,16 @@ registerData("flows/maker-checker", {
       "title": "Checker 執行核決",
       "code": "核決情境",
       "decision": "authorizerAction"
+    },
+    {
+      "id": "maker-rework",
+      "node": "makerRework",
+      "detail": "maker-rework",
+      "when": {
+        "authorizerAction": "sendBack"
+      },
+      "handoff": true,
+      "code": "等待 Maker 主動接續"
     }
   ]
 });

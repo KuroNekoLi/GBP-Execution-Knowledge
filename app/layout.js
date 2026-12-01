@@ -22,7 +22,7 @@ const GraphLayout = (() => {
       const lane = project(flow, scenario).map((step, i) => ({
         step, path: parentPath ? parentPath + '/' + step.id : step.id,
         x: depth * column, depth, number: i + 1, flow, width,
-        height: (marked && index[step.node]?.layer ? (index[step.node].effects.length ? 128 : 98) : 76) + (step.decision && !step.detail ? 46 : 0)
+        height: (marked && index[step.node]?.layer ? (index[step.node].effects.length ? 128 : 98) : 76) + ((step.decision && !step.detail) || step.revisit ? 46 : 0)
       }));
       frames.push({ lane, cursor: 0, continuation });
       return lane[0];
@@ -44,12 +44,12 @@ const GraphLayout = (() => {
       const target = next || frame.continuation;
       item.successor = target;
       item.open = !!item.step.detail && opened.has(item.path) && flows.has(item.step.detail);
-      if (next) edges.push({ from: item, to: next, kind: item.open ? 'summary' : 'next' });
+      if (next && !(next.step.handoff && item.open)) edges.push({ from: item, to: next, kind: next.step.handoff ? 'handoff' : item.open ? 'summary' : 'next' });
       if (item.open) {
         const first = push(item.step.detail, item.path, item.depth + 1, target);
         edges.push({ from: item, to: first, kind: 'enter' });
       } else if (!next && target) {
-        edges.push({ from: item, to: target, kind: 'return' });
+        edges.push({ from: item, to: target, kind: target.step.handoff ? 'handoff' : 'return' });
       }
     }
 

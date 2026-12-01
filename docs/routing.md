@@ -57,3 +57,9 @@ BFF 模型根據保存的 `MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html` 中
 `approvalCompleted=yes` 到達 AUTH003 後，`exceptionRaised=no` 接 BOA_USR_020，`yes` 接 AUTH009 → EJ007，`unknown` 僅停止展示。選項直接放在 AUTH003 卡片；切換不清除上游 AUTH010 或 final 展開。三個選路變數皆以字串精確值投影，非實際服務執行。KB19 §2.2 確認靜態順序；例外資料實際寫入尚未驗證。
 
 Stage/Path 在 AUTH010 的 remaining 子流程中是 UMS 運算概念分解；不以單一 yes/no 反推特定 Stage 結果或 Parked 原因。一般 BB_0001 的操作檢核通過情境才顯示此路徑；業務例外核決的前置分流仍留研究說明。AUTH010 不標核決寫入；AUTH008_1／2 共用服務的條件式副作用留在研究資料，不虛構完整 Stack 3 路徑。
+
+## Phase 05：人工接續與重用流程
+
+新增根層目標步驟 `handoff:true`：用不同顏色的虛點線表示兩次人工作業之間的等待／接續，父層展開後由末端葉節點接入，不畫自動執行的摘要線。新增終端葉節點 `revisit:"maker-submit"`：經使用者點擊只定位已存在的前置根步驟，不增加執行邊，不執行 API。驗證器檢查目標在同情境可達且先出現。這兩項不是一般任意跳轉／迴圈執行引擎。
+
+Send Back 的 menuInitiation=yes/no 代表已知 v146 的兩種退回目的地，卡片內選擇，不修改實際 BPM 變數。Resume 後 Next 的入口依前端與 BAR 條件判斷，未將 Navigate／Initialize 畫成兩個必經 API。人工重新送審是新請求，Queue Regeneration 可產生新 Queue 及新 Task、沿用原 Instance；舊輪次隔離未全面證實。
