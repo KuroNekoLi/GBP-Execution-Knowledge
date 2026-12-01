@@ -32,14 +32,17 @@ registerData("nodes/checker", {
     "related": []
   },
   "checkerApprove": {
-    "title": "提交 Approve",
-    "desc": "Checker 提交核准。歷史 V1 路徑由 BFF 共用編排判斷動作並執行對應的後續服務。",
+    "title": "提交核決決定",
+    "desc": "共用 v187 BFF 核決編排：識別 Approve、Send Back、Reject，再依相應條件安排服務。本圖呈現選定情境，不是即時執行。",
     "children": [],
     "relation": "data",
     "related": [
       "approveDecide",
       "approveCheck",
-      "approveFinal"
+      "approveFinal",
+      "approvePartial",
+      "sendBackRoute",
+      "rejectRoute"
     ]
   },
   "approvePrepare": {
@@ -65,7 +68,7 @@ registerData("nodes/checker", {
   },
   "approveDecide": {
     "title": "識別核決動作",
-    "desc": "解析本次輸入的核決動作，Approve 在編排中以 approve 分支處理。",
+    "desc": "解析核決動作：1 → approve、2 → reject、6 → sendBack。三者為互斥情境，不依序執行。",
     "children": [],
     "relation": "data",
     "related": []

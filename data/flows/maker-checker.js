@@ -1,6 +1,6 @@
 registerData("flows/maker-checker", {
   "title": "Maker／Checker 交易生命週期",
-  "summary": "新交易 · 需核決 · 最終 Approve 無例外（選定路徑）",
+  "summary": "新交易 · 需核決 · 選定核決情境",
   "steps": [
     {
       "id": "maker-create",
@@ -25,7 +25,8 @@ registerData("flows/maker-checker", {
       "node": "checkerApprove",
       "detail": "checker-approve",
       "title": "Checker 執行核決",
-      "code": "所選情境：最終 Approve"
+      "code": "核決情境",
+      "decision": "authorizerAction"
     }
   ]
 });

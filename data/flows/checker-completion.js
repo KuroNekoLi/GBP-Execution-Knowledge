@@ -17,7 +17,8 @@ registerData("flows/checker-completion", {
     },
     {
       "id": "result",
-      "node": "approveCheckResult"
+      "node": "approveCheckResult",
+      "decision": "approvalCompleted"
     }
   ]
 });

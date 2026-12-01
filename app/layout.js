@@ -5,7 +5,12 @@ const GraphLayout = (() => {
   const column = width + 87;
   const gap = 46;
 
-  function compute(root, opened, flows, index = {}, marked = true, review = null) {
+  function project(flow, scenario = {}) {
+    return flow.steps.filter(step => Object.entries(step.when || {}).every(([k, v]) => scenario[k] === v))
+      .map(step => step.decision ? { ...step, code: scenario[step.decision] === 'unknown' ? step.decision + '：待查 (unknown 示意)' : step.decision + ' = ' + (scenario[step.decision] ?? '待查') } : step);
+  }
+
+  function compute(root, opened, flows, index = {}, marked = true, review = null, scenario = {}) {
     const nodes = [];
     const edges = [];
     let y = 0;
@@ -14,7 +19,7 @@ const GraphLayout = (() => {
 
     function push(flowId, parentPath, depth, continuation) {
       const flow = flows.get(flowId);
-      const lane = flow.steps.map((step, i) => ({
+      const lane = project(flow, scenario).map((step, i) => ({
         step, path: parentPath ? parentPath + '/' + step.id : step.id,
         x: depth * column, depth, number: i + 1, flow, width,
         height: marked && index[step.node]?.layer ? (index[step.node].effects.length ? 128 : 98) : 76
@@ -62,5 +67,5 @@ const GraphLayout = (() => {
     };
   }
 
-  return { compute, width };
+  return { compute, project, width };
 })();

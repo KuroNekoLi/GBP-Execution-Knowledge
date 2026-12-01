@@ -3,7 +3,7 @@ registerData("evidence/lifecycle", {
     "tech": "Initialize / Navigate / Summary",
     "source": "User BPM v146；KB10 §1.1–1.4；既有 Maker–Checker Master P44–45；v12 P01、P05",
     "kind": "既有研究與教學概念",
-    "note": "主圖選取新交易、需核決、Checker 最終 Approve 無例外的教學情境。不是逐筆 HTTP trace。",
+    "note": "新交易、需核決教學情境；Checker 動作由選路控制。非逐筆 HTTP trace。",
     "inp": "",
     "out": "Maker 可確認交易",
     "extra": "",
@@ -59,7 +59,7 @@ registerData("evidence/lifecycle", {
     "tech": "Queue / EJ / User BPM",
     "source": "KB19 §2、§7；KB36；2026-11-30 DEV 2144／2725；v12 P21、P28–30",
     "kind": "既有研究與教學概念",
-    "note": "BFF End 不是 User BPM End。2144／2725 既有觀察 Queue Approved、EJ Completed、authorization 仍 Open；不代表所有 Approve。未取得完整 Host commit 或同筆 Runtime Trace。",
+    "note": "下表為不同動作的歷史觀測，不隨畫布切換而變成實際交易結果。BFF End 不等於 User BPM End。未取得完整同筆 Runtime Trace。",
     "inp": "",
     "out": "",
     "extra": "",
@@ -85,6 +85,32 @@ registerData("evidence/lifecycle", {
           ]
         ],
         "note": "三種狀態分別驗證；非即時查詢。"
+      },
+      {
+        "title": "其他既有觀察",
+        "columns": [
+          "情境",
+          "Queue／EJ",
+          "User BPM"
+        ],
+        "rows": [
+          [
+            "Send Back（2144 前兩輪）",
+            "6／退回",
+            "舊 authorization 完成，接續 Maker"
+          ],
+          [
+            "Reject（2686）",
+            "2／3",
+            "authorization 仍 Open"
+          ],
+          [
+            "Approve no／未知",
+            "未提供本情境個案",
+            "不推定完成"
+          ]
+        ],
+        "note": "歷史案例與未驗證情境分開；非即時 SQL。"
       }
     ]
   }

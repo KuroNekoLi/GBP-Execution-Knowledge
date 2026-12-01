@@ -1,7 +1,7 @@
 registerData("flows/checker-approve", {
   "code": "Authorize · v187",
-  "title": "Checker Approve",
-  "summary": "BFF V1 v187 · 歷史編排 · 所選路徑為最終核准無業務例外",
+  "title": "Checker 核決服務",
+  "summary": "BFF v187 歷史編排；依所選 authorizerAction 與 approvalCompleted 顯示單一路徑。",
   "steps": [
     {
       "id": "prepare",
@@ -18,17 +18,50 @@ registerData("flows/checker-approve", {
     },
     {
       "id": "decide",
-      "node": "approveDecide"
+      "node": "approveDecide",
+      "decision": "authorizerAction"
     },
     {
       "id": "completion",
       "node": "approveCheck",
-      "detail": "checker-completion"
+      "detail": "checker-completion",
+      "when": {
+        "authorizerAction": "approve"
+      }
     },
     {
       "id": "final",
       "node": "approveFinal",
-      "detail": "checker-final"
+      "detail": "checker-final",
+      "when": {
+        "authorizerAction": "approve",
+        "approvalCompleted": "yes"
+      }
+    },
+    {
+      "id": "partial",
+      "node": "approvePartial",
+      "detail": "checker-partial",
+      "when": {
+        "authorizerAction": "approve",
+        "approvalCompleted": "no"
+      }
+    },
+    {
+      "id": "sendback",
+      "node": "sendBackRoute",
+      "detail": "checker-sendback",
+      "when": {
+        "authorizerAction": "sendBack"
+      }
+    },
+    {
+      "id": "reject",
+      "node": "rejectRoute",
+      "detail": "checker-reject",
+      "when": {
+        "authorizerAction": "reject"
+      }
     }
   ]
 });

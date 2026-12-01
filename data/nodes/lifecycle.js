@@ -43,7 +43,10 @@ registerData("nodes/lifecycle", {
       "approveFinal",
       "approveSave",
       "checkerClaim",
-      "navigate"
+      "navigate",
+      "sendBackRoute",
+      "rejectRoute",
+      "approvePartial"
     ]
   }
 });

@@ -5,7 +5,7 @@ import re
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
-STEP_FIELDS = {"id", "node", "detail", "title", "code"}
+STEP_FIELDS = {"id", "node", "detail", "title", "code", "when", "decision"}
 
 
 def read(name):
@@ -57,6 +57,32 @@ def execution_summary(record, node_id):
 
 
 config = read("graph-root")
+scenarios = config.get("scenarios") or [{"id": "default", "values": {}}]
+scenario_ids = set()
+value_domains = {}
+for scenario in scenarios:
+    valid_id(scenario["id"])
+    if scenario["id"] in scenario_ids:
+        raise ValueError(f"Duplicate scenario: {scenario['id']}")
+    scenario_ids.add(scenario["id"])
+    values = scenario["values"]
+    if not isinstance(values, dict) or any(not isinstance(v, str) or not v for v in values.values()):
+        raise ValueError(f"Invalid scenario values: {scenario['id']}")
+    for key, value in values.items():
+        valid_id(key)
+        value_domains.setdefault(key, set()).add(value)
+    if config.get("scenarios") and not all(isinstance(scenario.get(k), str) and scenario[k].strip() for k in ("label", "scope")):
+        raise ValueError(f"Missing scenario label/scope: {scenario['id']}")
+if config.get("defaultScenario", scenarios[0]["id"]) not in scenario_ids:
+    raise ValueError("Unknown defaultScenario")
+if len({tuple(sorted(s["values"].items())) for s in scenarios}) != len(scenarios):
+    raise ValueError("Duplicate scenario values")
+if any(set(s["values"]) != set(value_domains) for s in scenarios):
+    raise ValueError("Scenario value keys must agree")
+
+def included(step, scenario):
+    return all(scenario["values"].get(k) == v for k, v in step.get("when", {}).items())
+
 nodes = {}
 catalog = {}
 node_groups = {path.stem for path in (DATA / "nodes").glob("*.js")}
@@ -105,6 +131,11 @@ for flow_id, flow in flows.items():
         unknown = step.keys() - STEP_FIELDS
         if unknown:
             raise ValueError(f"Unsupported step fields in {flow_id}: {', '.join(sorted(unknown))}")
+        when = step.get("when", {})
+        if not isinstance(when, dict) or any(k not in value_domains or not isinstance(v, str) or v not in value_domains[k] for k, v in when.items()):
+            raise ValueError(f"Invalid condition: {flow_id}/{step.get('id')}")
+        if "decision" in step and step["decision"] not in value_domains:
+            raise ValueError(f"Unknown decision key: {flow_id}/{step['id']}")
         key = step["id"]
         valid_id(key)
         if key in keys:
@@ -119,47 +150,59 @@ for flow_id, flow in flows.items():
     for node_id in flow.get("context", []):
         check_node(node_id)
 
-# One canonical link per reusable flow and evidence record, in visual order.
+# Build a union index, but validate each selected execution route separately.
+# A condition only filters steps; it never inserts an artificial execution edge.
 flow_paths = {}
 records_on_graph = {}
-step_index = []
+by_path = {}
+flow_scenarios = {}
 root = config["root"]
 if root not in flows:
     raise ValueError(f"Missing root flow: {root}")
+seen_source_steps = set()
 
-
-stack = [(root, [], frozenset())]
-while stack:
-    flow_id, parent, ancestors = stack.pop()
+def visit(flow_id, parent, ancestors, scenario):
+    sid = scenario["id"]
     if flow_id in ancestors:
-        raise ValueError(f"Circular graph detail: {flow_id} at {'/'.join(parent)}")
-    if flow_id in flow_paths:
-        continue
-    flow_paths[flow_id] = parent
-    next_ancestors = ancestors | {flow_id}
-    children = []
-    for step in flows[flow_id]["steps"]:
+        raise ValueError(f"Circular graph detail: {flow_id} at {'/'.join(parent)} in {sid}")
+    flow_paths.setdefault(flow_id, parent)
+    flow_scenarios.setdefault(flow_id, [])
+    if sid not in flow_scenarios[flow_id]:
+        flow_scenarios[flow_id].append(sid)
+    steps = [step for step in flows[flow_id]["steps"] if included(step, scenario)]
+    if not steps:
+        raise ValueError(f"Empty selected flow {flow_id} in {sid}")
+    for step in steps:
+        seen_source_steps.add((flow_id, step["id"]))
         path = [*parent, step["id"]]
         node_id = step.get("node")
         meta = catalog.get(node_id, {})
-        step_index.append({
+        key = tuple(path)
+        item = by_path.setdefault(key, {
             "title": step.get("title") or meta["title"],
             "tech": step.get("code") or meta.get("tech", ""),
-            "path": path,
-            "node": node_id
+            "path": path, "node": node_id, "scenarios": []
         })
+        if sid not in item["scenarios"]:
+            item["scenarios"].append(sid)
         if node_id:
             records_on_graph.setdefault(node_id, path)
         if step.get("detail"):
-            children.append((step["detail"], path, next_ancestors))
-    stack.extend(reversed(children))
+            visit(step["detail"], path, ancestors | {flow_id}, scenario)
 
+default = config.get("defaultScenario", scenarios[0]["id"])
+for scenario in sorted(scenarios, key=lambda s: s["id"] != default):
+    visit(root, [], set(), scenario)
 unattached = flows.keys() - flow_paths.keys()
 if unattached:
-    raise ValueError("Flows missing from root: " + ", ".join(sorted(unattached)))
+    raise ValueError("Flows missing from all routes: " + ", ".join(sorted(unattached)))
+dead_steps = {(fid, s["id"]) for fid, flow in flows.items() for s in flow["steps"]} - seen_source_steps
+if dead_steps:
+    raise ValueError("Steps unreachable in all routes: " + str(sorted(dead_steps)))
 for node_id, path in records_on_graph.items():
     catalog[node_id]["path"] = path
 
+step_index = list(by_path.values())
 write("catalog", catalog)
-write("flow-index", {"flows": flow_paths, "steps": step_index})
-print(f"{len(flows)} 個流程、{len(step_index)} 個流程步驟、{len(catalog)} 個研究節點，引用完整。")
+write("flow-index", {"flows": flow_paths, "steps": step_index, "flowScenarios": flow_scenarios})
+print(f"{len(flows)} 個流程、{len(step_index)} 個流程步驟、{len(catalog)} 個研究節點、{len(scenarios)} 個情境，引用完整。")

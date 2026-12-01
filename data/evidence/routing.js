@@ -1,0 +1,182 @@
+registerData("evidence/routing", {
+  "approvePartial": {
+    "tech": "approvalCompleted=no",
+    "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
+    "kind": "既有 v187 靜態研究",
+    "note": "不表示特定後續 Queue 已建立或流程完成。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "execution": {
+      "layer": "bff",
+      "effects": [],
+      "basis": "標記歷史 BPMN 正常分支的服務位置，不等於個案執行或提交證據。"
+    }
+  },
+  "sendBackRoute": {
+    "tech": "authorizerAction=sendBack",
+    "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
+    "kind": "既有 v187 靜態研究",
+    "note": "Phase 03 只畫已確認的 BFF 正常順序；不自動循環到 Maker 重新送審。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "execution": {
+      "layer": "bff",
+      "effects": [],
+      "basis": "標記歷史 BPMN 正常分支的服務位置，不等於個案執行或提交證據。"
+    }
+  },
+  "rejectRoute": {
+    "tech": "authorizerAction=reject",
+    "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
+    "kind": "既有 v187 靜態研究",
+    "note": "正常路徑無明示 Navigate；不可由 BFF End 推定 User BPM 完成。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "execution": {
+      "layer": "bff",
+      "effects": [],
+      "basis": "標記歷史 BPMN 正常分支的服務位置，不等於個案執行或提交證據。"
+    }
+  },
+  "sendBackOp": {
+    "tech": "OPType 5",
+    "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
+    "kind": "既有 v187 靜態研究",
+    "note": "實際 OP5 Mapping／副作用待驗。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "execution": {
+      "layer": "bff",
+      "effects": [],
+      "basis": "標記歷史 BPMN 正常分支的服務位置，不等於個案執行或提交證據。"
+    }
+  },
+  "rejectOp": {
+    "tech": "OPType 4",
+    "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
+    "kind": "既有 v187 靜態研究",
+    "note": "實際 OP4 Mapping／副作用待驗。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "execution": {
+      "layer": "bff",
+      "effects": [],
+      "basis": "標記歷史 BPMN 正常分支的服務位置，不等於個案執行或提交證據。"
+    }
+  },
+  "authorizePartial": {
+    "tech": "BOA_AUTH_008_1",
+    "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
+    "kind": "既有 v187 靜態研究",
+    "note": "與 AUTH008_2 同 Service ID；不是 AUTH010 預判；寫入依條件。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "execution": {
+      "layer": "call",
+      "effects": [
+        "queue-write",
+        "ej-write"
+      ],
+      "basis": "KB19 §4：共用 AUTH008 / Stack 3，通過檢核才更新 Queue；進入相應分支才更新 EJ。",
+      "conditional": [
+        "queue-write",
+        "ej-write"
+      ]
+    }
+  },
+  "authorizeSendBack": {
+    "tech": "BOA_AUTH_008_1",
+    "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
+    "kind": "既有 v187 靜態研究",
+    "note": "成功退回的明細 ACTION_VAL=6；不以此節點推定 Task Complete。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "execution": {
+      "layer": "call",
+      "effects": [
+        "queue-write",
+        "ej-write"
+      ],
+      "basis": "KB19 §4：共用 AUTH008 / Stack 3，通過檢核才更新 Queue；進入相應分支才更新 EJ。",
+      "conditional": [
+        "queue-write",
+        "ej-write"
+      ]
+    }
+  },
+  "authorizeReject": {
+    "tech": "BOA_AUTH_008_1",
+    "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
+    "kind": "既有 v187 靜態研究",
+    "note": "成功拒絕明細 ACTION_VAL=2；實際 EJ 更新及 skipBpm 依分支，Phase 06 深入。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "execution": {
+      "layer": "call",
+      "effects": [
+        "queue-write",
+        "ej-write"
+      ],
+      "basis": "KB19 §4：共用 AUTH008 / Stack 3，通過檢核才更新 Queue；進入相應分支才更新 EJ。",
+      "conditional": [
+        "queue-write",
+        "ej-write"
+      ]
+    }
+  },
+  "sendBackNavigate": {
+    "tech": "BOA_BPM_008 · Navigate",
+    "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
+    "kind": "既有 v187 靜態研究",
+    "note": "目標依 menuInitiation；未模擬回圈，Phase 05 補充。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "execution": {
+      "layer": "call",
+      "effects": [
+        "bpm-advance"
+      ],
+      "basis": "KB19 §5：成功 Navigate 完成舊 Task 並依 BPMN 接續 Maker。",
+      "conditional": [
+        "bpm-advance"
+      ]
+    }
+  },
+  "notifyNonSendBack": {
+    "tech": "BAR_USR_017",
+    "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
+    "kind": "既有 v187 靜態研究",
+    "note": "不推定該服務具額外未核實副作用。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "execution": {
+      "layer": "bff",
+      "effects": [],
+      "basis": "標記歷史 BPMN 正常分支的服務位置，不等於個案執行或提交證據。"
+    }
+  },
+  "notifyCommon": {
+    "tech": "BOA_USR_019",
+    "source": "KB19 §2.1–2.2、§4–5；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html MODELS.v187；v12 P19–P28",
+    "kind": "既有 v187 靜態研究",
+    "note": "BFF End 不等於 User BPM End。",
+    "inp": "",
+    "out": "",
+    "extra": "",
+    "execution": {
+      "layer": "bff",
+      "effects": [],
+      "basis": "標記歷史 BPMN 正常分支的服務位置，不等於個案執行或提交證據。"
+    }
+  }
+});

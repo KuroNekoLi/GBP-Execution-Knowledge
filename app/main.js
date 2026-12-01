@@ -23,6 +23,52 @@
   let navigation = 0;
   let searchRequest = 0;
   let evidenceRequest = 0;
+  let scenario;
+  const actionLabels = { approve: 'Approve 核准', sendBack: 'Send Back 退回', reject: 'Reject 拒絕' };
+  const completionLabels = { yes: 'yes · 已滿足', no: 'no · 尚未滿足', unknown: '待查 · 停止展示' };
+
+  function setOptions(select, values, labels, selectedValue) {
+    select.replaceChildren(...values.map(v => new Option(labels[v] || v, v)));
+    select.value = selectedValue;
+  }
+
+  function refreshScenarioControls() {
+    if (!config.scenarios?.length) return;
+    const action = scenario.values.authorizerAction;
+    const alternatives = config.scenarios.filter(s => s.values.authorizerAction === action);
+    setOptions($('action-select'), [...new Set(config.scenarios.map(s => s.values.authorizerAction))], actionLabels, action);
+    const hasCompletion = alternatives.length > 1;
+    $('completion-select').hidden = $('completion-label').hidden = !hasCompletion;
+    setOptions($('completion-select'), alternatives.map(s => s.values.approvalCompleted), completionLabels, scenario.values.approvalCompleted);
+    $('scenario-scope').textContent = scenario.scope;
+    $('scenario-scope').title = scenario.scope;
+    $('graph-scope').textContent = scenario.label;
+  }
+
+  function selectScenario(id, locate = false) {
+    const next = config.scenarios?.find(s => s.id === id);
+    if (!next || next.id === scenario.id) return;
+    navigation++;
+    pending.clear();
+    closeInspector();
+    setSearch(false);
+    // Keep Maker/Checker context; discard expansions under the old action.
+    for (const path of opened) if (path.startsWith('authorize/')) opened.delete(path);
+    scenario = next;
+    selected = null;
+    refreshScenarioControls();
+    message('');
+    draw();
+    if (locate && visible.has('authorize')) canvas.show(visible.get('authorize'));
+  }
+  $('action-select').addEventListener('change', () => {
+    const next = config?.scenarios?.find(s => s.values.authorizerAction === $('action-select').value);
+    if (next) selectScenario(next.id, true);
+  });
+  $('completion-select').addEventListener('change', () => {
+    const next = config?.scenarios?.find(s => s.values.authorizerAction === scenario.values.authorizerAction && s.values.approvalCompleted === $('completion-select').value);
+    if (next) selectScenario(next.id, true);
+  });
 
   function message(text, alert = false) {
     status.textContent = text;
@@ -36,7 +82,7 @@
   }
 
   function draw(focusPath) {
-    const graph = GraphLayout.compute(config.root, opened, flows, index, marked, config.review);
+    const graph = GraphLayout.compute(config.root, opened, flows, index, marked, config.review, scenario?.values);
     View.draw(graph, index, $('edges'), nodes, selected, pending, notation, marked);
     visible.clear();
     for (const item of graph.nodes) visible.set(item.path, item);
@@ -69,7 +115,7 @@
       message('');
       draw(path);
       const parent = visible.get(path);
-      const children = flows.get(item.step.detail).steps.map(step => visible.get(path + '/' + step.id));
+      const children = GraphLayout.project(flows.get(item.step.detail), scenario?.values).map(step => visible.get(path + '/' + step.id));
       const branch = [parent, ...children];
       if (parent.successor && parent.successor.depth >= parent.depth - 1) branch.push(parent.successor);
       canvas.fitBranch(branch);
@@ -94,11 +140,18 @@
 
   async function reveal(path) {
     closeInspector();
+    const lookup = ++navigation;
+    const flowIndex = await Data.load('flow-index');
+    if (lookup !== navigation) return;
+    const entry = flowIndex.steps.find(s => s.path.join('/') === path.join('/'));
+    if (entry?.scenarios?.length && !entry.scenarios.includes(scenario.id)) {
+      selectScenario(entry.scenarios[0]);
+    }
     const request = ++navigation;
     let flowId = config.root;
     let occurrence = '';
     for (const [i, segment] of path.entries()) {
-      const step = flows.get(flowId)?.steps.find(item => item.id === segment);
+      const step = GraphLayout.project(flows.get(flowId), scenario?.values).find(item => item.id === segment);
       if (!step) throw new Error('找不到該步驟');
       occurrence = occurrence ? occurrence + '/' + segment : segment;
       if (i === path.length - 1) break;
@@ -109,6 +162,7 @@
     }
     selected = occurrence;
     draw();
+    if (!visible.has(occurrence)) throw new Error('此情境沒有該步驟');
     canvas.show(visible.get(occurrence));
   }
 
@@ -164,7 +218,7 @@
       }).filter(item => Number.isFinite(item.score)).sort((a, b) => a.score - b.score);
       results.innerHTML = matches.length ? matches.map(item =>
         `<button type="button" ${item.path ? `data-path-result="${View.esc(item.path.join('/'))}"` : `data-record="${View.esc(item.node)}"`}>
-          <strong>${View.esc(item.title)}</strong><span>${View.esc(item.tech)} · ${item.path ? '圖上步驟' : '研究依據'}${item.matchedLabels.length ? ' · ' + View.esc(item.matchedLabels.join('、')) : ''}</span></button>`).join('')
+          <strong>${View.esc(item.title)}</strong><span>${View.esc(item.tech)} · ${item.path ? (item.scenarios && !item.scenarios.includes(scenario.id) ? '切換情境定位 · ' + (config.scenarios?.find(s => s.id === item.scenarios[0])?.label || '') : '圖上步驟') : '研究依據'}${item.matchedLabels.length ? ' · ' + View.esc(item.matchedLabels.join('、')) : ''}</span></button>`).join('')
         : '找不到符合的資料。';
     } catch (error) {
       if (request === searchRequest) results.textContent = error.message;
@@ -278,9 +332,15 @@
   (async () => {
     try {
       [config, index, notation] = await Promise.all([Data.load('graph-root'), Data.load('catalog'), Data.load('notation')]);
+      scenario = config.scenarios?.find(s => s.id === config.defaultScenario) || config.scenarios?.[0] || { id: 'default', values: {} };
       const root = await loadFlow(config.root);
+      if (config.scenarios?.length) {
+        document.body.classList.add('has-scenarios');
+        document.querySelector('.scenario-bar').hidden = false;
+      }
       $('graph-title').textContent = root.title;
       $('graph-scope').textContent = [root.code, root.summary].filter(Boolean).join(' · ');
+      refreshScenarioControls();
       document.title = root.title + ' · ' + config.title;
       canvas.reset();
       draw();

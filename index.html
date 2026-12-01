@@ -30,6 +30,13 @@
       </div>
     </div>
   </header>
+  <section class="scenario-bar" aria-label="核決情境選擇" hidden>
+    <label for="action-select">核決動作</label>
+    <select id="action-select" aria-label="核決動作"></select>
+    <label id="completion-label" for="completion-select">完成預判</label>
+    <select id="completion-select" aria-label="核決完成預判"></select>
+    <span id="scenario-scope" role="status" aria-live="polite"></span>
+  </section>
   <main id="viewport" tabindex="0" aria-label="可拖曳的執行流程圖">
     <div id="world"><svg id="edges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div id="nodes"></div></div>
     <p id="graph-status" role="status">載入流程中…</p>

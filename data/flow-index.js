@@ -48,6 +48,18 @@ registerData("flow-index", {
     "checker-final": [
       "authorize",
       "final"
+    ],
+    "checker-partial": [
+      "authorize",
+      "partial"
+    ],
+    "checker-sendback": [
+      "authorize",
+      "sendback"
+    ],
+    "checker-reject": [
+      "authorize",
+      "reject"
     ]
   },
   "steps": [
@@ -57,31 +69,14 @@ registerData("flow-index", {
       "path": [
         "maker-create"
       ],
-      "node": "makerLifecycle"
-    },
-    {
-      "title": "Maker 交易送審",
-      "tech": "BFF Confirm v186",
-      "path": [
-        "maker-submit"
-      ],
-      "node": "confirm"
-    },
-    {
-      "title": "Checker 接手交易",
-      "tech": "Checker",
-      "path": [
-        "checker"
-      ],
-      "node": "checker"
-    },
-    {
-      "title": "Checker 執行核決",
-      "tech": "所選情境：最終 Approve",
-      "path": [
-        "authorize"
-      ],
-      "node": "checkerApprove"
+      "node": "makerLifecycle",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "初始化交易與流程",
@@ -90,7 +85,14 @@ registerData("flow-index", {
         "maker-create",
         "initialize"
       ],
-      "node": "makerInitialize"
+      "node": "makerInitialize",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "填寫與保存交易資料",
@@ -99,7 +101,14 @@ registerData("flow-index", {
         "maker-create",
         "form"
       ],
-      "node": "makerForm"
+      "node": "makerForm",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "進入交易確認",
@@ -108,7 +117,29 @@ registerData("flow-index", {
         "maker-create",
         "summary"
       ],
-      "node": "makerSummary"
+      "node": "makerSummary",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
+    },
+    {
+      "title": "Maker 交易送審",
+      "tech": "BFF Confirm v186",
+      "path": [
+        "maker-submit"
+      ],
+      "node": "confirm",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "判斷是否需要核決",
@@ -117,7 +148,14 @@ registerData("flow-index", {
         "maker-submit",
         "need"
       ],
-      "node": "need"
+      "node": "need",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "取得相關交易資訊",
@@ -126,7 +164,14 @@ registerData("flow-index", {
         "maker-submit",
         "ej20"
       ],
-      "node": "ej20"
+      "node": "ej20",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "執行交易處理",
@@ -135,7 +180,14 @@ registerData("flow-index", {
         "maker-submit",
         "put"
       ],
-      "node": "put"
+      "node": "put",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "建立核決工作",
@@ -144,16 +196,14 @@ registerData("flow-index", {
         "maker-submit",
         "boa-auth-002"
       ],
-      "node": "bff"
-    },
-    {
-      "title": "推進至等待核決",
-      "tech": "BOA_BPM_008 · Navigate",
-      "path": [
-        "maker-submit",
-        "boa-bpm-008"
-      ],
-      "node": "navigate"
+      "node": "bff",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "取得交易資料",
@@ -163,7 +213,14 @@ registerData("flow-index", {
         "boa-auth-002",
         "fetch"
       ],
-      "node": "fetch"
+      "node": "fetch",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "整理核決輸入",
@@ -173,7 +230,14 @@ registerData("flow-index", {
         "boa-auth-002",
         "prepare"
       ],
-      "node": "prepare"
+      "node": "prepare",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "執行核決工作流程",
@@ -183,7 +247,14 @@ registerData("flow-index", {
         "boa-auth-002",
         "authwf2010"
       ],
-      "node": "authwf"
+      "node": "authwf",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "取得這筆交易的核決要求",
@@ -194,29 +265,14 @@ registerData("flow-index", {
         "authwf2010",
         "query"
       ],
-      "node": "initialQuery"
-    },
-    {
-      "title": "依核決路徑分組",
-      "tech": "groupApproversByMatrixPathId()",
-      "path": [
-        "maker-submit",
-        "boa-auth-002",
-        "authwf2010",
-        "group"
-      ],
-      "node": "group"
-    },
-    {
-      "title": "建立各 Path 的核決工作",
-      "tech": "Per Path · 迴圈",
-      "path": [
-        "maker-submit",
-        "boa-auth-002",
-        "authwf2010",
-        "pathLoop"
-      ],
-      "node": "pathLoop"
+      "node": "initialQuery",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "整理交易的核決查詢條件",
@@ -228,7 +284,14 @@ registerData("flow-index", {
         "query",
         "request"
       ],
-      "node": "request"
+      "node": "request",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "取得初始核決要求",
@@ -240,7 +303,50 @@ registerData("flow-index", {
         "query",
         "ums"
       ],
-      "node": "ums"
+      "node": "ums",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
+    },
+    {
+      "title": "依核決路徑分組",
+      "tech": "groupApproversByMatrixPathId()",
+      "path": [
+        "maker-submit",
+        "boa-auth-002",
+        "authwf2010",
+        "group"
+      ],
+      "node": "group",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
+    },
+    {
+      "title": "建立各 Path 的核決工作",
+      "tech": "Per Path · 迴圈",
+      "path": [
+        "maker-submit",
+        "boa-auth-002",
+        "authwf2010",
+        "pathLoop"
+      ],
+      "node": "pathLoop",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "組成核決工作主紀錄",
@@ -252,7 +358,14 @@ registerData("flow-index", {
         "pathLoop",
         "masterBuild"
       ],
-      "node": "masterBuild"
+      "node": "masterBuild",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "保存核決工作主紀錄",
@@ -264,7 +377,14 @@ registerData("flow-index", {
         "pathLoop",
         "masterSave"
       ],
-      "node": "masterSave"
+      "node": "masterSave",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "建立對應核決明細",
@@ -276,7 +396,14 @@ registerData("flow-index", {
         "pathLoop",
         "detailBuild"
       ],
-      "node": "detailBuild"
+      "node": "detailBuild",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "取得階段的核決條件",
@@ -289,7 +416,14 @@ registerData("flow-index", {
         "detailBuild",
         "stageInfo"
       ],
-      "node": "stageInfo"
+      "node": "stageInfo",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "保存核決要求與狀態",
@@ -302,7 +436,45 @@ registerData("flow-index", {
         "detailBuild",
         "detailSave"
       ],
-      "node": "detailSave"
+      "node": "detailSave",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
+    },
+    {
+      "title": "推進至等待核決",
+      "tech": "BOA_BPM_008 · Navigate",
+      "path": [
+        "maker-submit",
+        "boa-bpm-008"
+      ],
+      "node": "navigate",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
+    },
+    {
+      "title": "Checker 接手交易",
+      "tech": "Checker",
+      "path": [
+        "checker"
+      ],
+      "node": "checker",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "查找待核決工作",
@@ -311,7 +483,14 @@ registerData("flow-index", {
         "checker",
         "queue"
       ],
-      "node": "checkerQueue"
+      "node": "checkerQueue",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "檢視核決交易",
@@ -320,7 +499,14 @@ registerData("flow-index", {
         "checker",
         "view"
       ],
-      "node": "checkerView"
+      "node": "checkerView",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "認領核決工作",
@@ -329,7 +515,29 @@ registerData("flow-index", {
         "checker",
         "claim"
       ],
-      "node": "checkerClaim"
+      "node": "checkerClaim",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
+    },
+    {
+      "title": "Checker 執行核決",
+      "tech": "核決情境",
+      "path": [
+        "authorize"
+      ],
+      "node": "checkerApprove",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "準備交易模型",
@@ -338,7 +546,14 @@ registerData("flow-index", {
         "authorize",
         "prepare"
       ],
-      "node": "approvePrepare"
+      "node": "approvePrepare",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "讀取既有 EJ",
@@ -347,7 +562,14 @@ registerData("flow-index", {
         "authorize",
         "fetch"
       ],
-      "node": "approveFetch"
+      "node": "approveFetch",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "驗證覆核資料（通過）",
@@ -356,7 +578,14 @@ registerData("flow-index", {
         "authorize",
         "rekey"
       ],
-      "node": "approveRekey"
+      "node": "approveRekey",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "識別核決動作",
@@ -365,7 +594,14 @@ registerData("flow-index", {
         "authorize",
         "decide"
       ],
-      "node": "approveDecide"
+      "node": "approveDecide",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown",
+        "sendback",
+        "reject"
+      ]
     },
     {
       "title": "判斷是否為最終核准",
@@ -374,16 +610,12 @@ registerData("flow-index", {
         "authorize",
         "completion"
       ],
-      "node": "approveCheck"
-    },
-    {
-      "title": "執行最終核准後續",
-      "tech": "approvalCompleted=yes",
-      "path": [
-        "authorize",
-        "final"
-      ],
-      "node": "approveFinal"
+      "node": "approveCheck",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown"
+      ]
     },
     {
       "title": "取得交易與核決上下文",
@@ -393,7 +625,12 @@ registerData("flow-index", {
         "completion",
         "fetch"
       ],
-      "node": "approveCheckFetch"
+      "node": "approveCheckFetch",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown"
+      ]
     },
     {
       "title": "檢查是否允許核決",
@@ -403,7 +640,12 @@ registerData("flow-index", {
         "completion",
         "allowed"
       ],
-      "node": "approveCheckAllowed"
+      "node": "approveCheckAllowed",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown"
+      ]
     },
     {
       "title": "計算剩餘核決要求",
@@ -413,7 +655,12 @@ registerData("flow-index", {
         "completion",
         "remaining"
       ],
-      "node": "approveRemaining"
+      "node": "approveRemaining",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown"
+      ]
     },
     {
       "title": "回傳核決完成判斷",
@@ -423,7 +670,24 @@ registerData("flow-index", {
         "completion",
         "result"
       ],
-      "node": "approveCheckResult"
+      "node": "approveCheckResult",
+      "scenarios": [
+        "approve-yes",
+        "approve-no",
+        "approve-unknown"
+      ]
+    },
+    {
+      "title": "執行最終核准後續",
+      "tech": "approvalCompleted=yes",
+      "path": [
+        "authorize",
+        "final"
+      ],
+      "node": "approveFinal",
+      "scenarios": [
+        "approve-yes"
+      ]
     },
     {
       "title": "執行核准業務",
@@ -433,7 +697,10 @@ registerData("flow-index", {
         "final",
         "op3"
       ],
-      "node": "approveOp3"
+      "node": "approveOp3",
+      "scenarios": [
+        "approve-yes"
+      ]
     },
     {
       "title": "取出核准服務結果",
@@ -443,7 +710,10 @@ registerData("flow-index", {
         "final",
         "op10"
       ],
-      "node": "approveOp10"
+      "node": "approveOp10",
+      "scenarios": [
+        "approve-yes"
+      ]
     },
     {
       "title": "保存流程業務屬性",
@@ -453,7 +723,10 @@ registerData("flow-index", {
         "final",
         "save"
       ],
-      "node": "approveSave"
+      "node": "approveSave",
+      "scenarios": [
+        "approve-yes"
+      ]
     },
     {
       "title": "更新核決結果",
@@ -463,7 +736,10 @@ registerData("flow-index", {
         "final",
         "bar-authorize"
       ],
-      "node": "approveBar"
+      "node": "approveBar",
+      "scenarios": [
+        "approve-yes"
+      ]
     },
     {
       "title": "檢查核准業務例外",
@@ -473,7 +749,10 @@ registerData("flow-index", {
         "final",
         "exceptions"
       ],
-      "node": "approveException"
+      "node": "approveException",
+      "scenarios": [
+        "approve-yes"
+      ]
     },
     {
       "title": "送出通知（無例外）",
@@ -483,7 +762,278 @@ registerData("flow-index", {
         "final",
         "notify"
       ],
-      "node": "approveNotify"
+      "node": "approveNotify",
+      "scenarios": [
+        "approve-yes"
+      ]
+    },
+    {
+      "title": "保存本次核決，等待後續核決要求",
+      "tech": "approvalCompleted=no",
+      "path": [
+        "authorize",
+        "partial"
+      ],
+      "node": "approvePartial",
+      "scenarios": [
+        "approve-no"
+      ]
+    },
+    {
+      "title": "處理本次核決結果",
+      "tech": "BOA_AUTH_008_1",
+      "path": [
+        "authorize",
+        "partial",
+        "bar-authorize"
+      ],
+      "node": "authorizePartial",
+      "scenarios": [
+        "approve-no"
+      ]
+    },
+    {
+      "title": "執行非退回後續處理",
+      "tech": "BAR_USR_017",
+      "path": [
+        "authorize",
+        "partial",
+        "followup"
+      ],
+      "node": "notifyNonSendBack",
+      "scenarios": [
+        "approve-no"
+      ]
+    },
+    {
+      "title": "執行後續通知並結束本次編排",
+      "tech": "BOA_USR_019",
+      "path": [
+        "authorize",
+        "partial",
+        "notify"
+      ],
+      "node": "notifyCommon",
+      "scenarios": [
+        "approve-no"
+      ]
+    },
+    {
+      "title": "執行退回相關處理",
+      "tech": "authorizerAction=sendBack",
+      "path": [
+        "authorize",
+        "sendback"
+      ],
+      "node": "sendBackRoute",
+      "scenarios": [
+        "sendback"
+      ]
+    },
+    {
+      "title": "執行交易專屬退回操作",
+      "tech": "OPType 5",
+      "path": [
+        "authorize",
+        "sendback",
+        "op5"
+      ],
+      "node": "sendBackOp",
+      "scenarios": [
+        "sendback"
+      ]
+    },
+    {
+      "title": "處理退回核決結果",
+      "tech": "BOA_AUTH_008_1",
+      "path": [
+        "authorize",
+        "sendback",
+        "bar-authorize"
+      ],
+      "node": "authorizeSendBack",
+      "scenarios": [
+        "sendback"
+      ]
+    },
+    {
+      "title": "將流程交還 Maker",
+      "tech": "BOA_BPM_008 · Navigate",
+      "path": [
+        "authorize",
+        "sendback",
+        "navigate"
+      ],
+      "node": "sendBackNavigate",
+      "scenarios": [
+        "sendback"
+      ]
+    },
+    {
+      "title": "執行後續通知並結束本次編排",
+      "tech": "BOA_USR_019",
+      "path": [
+        "authorize",
+        "sendback",
+        "notify"
+      ],
+      "node": "notifyCommon",
+      "scenarios": [
+        "sendback"
+      ]
+    },
+    {
+      "title": "執行拒絕相關處理",
+      "tech": "authorizerAction=reject",
+      "path": [
+        "authorize",
+        "reject"
+      ],
+      "node": "rejectRoute",
+      "scenarios": [
+        "reject"
+      ]
+    },
+    {
+      "title": "執行交易專屬拒絕操作",
+      "tech": "OPType 4",
+      "path": [
+        "authorize",
+        "reject",
+        "op4"
+      ],
+      "node": "rejectOp",
+      "scenarios": [
+        "reject"
+      ]
+    },
+    {
+      "title": "處理拒絕核決結果",
+      "tech": "BOA_AUTH_008_1",
+      "path": [
+        "authorize",
+        "reject",
+        "bar-authorize"
+      ],
+      "node": "authorizeReject",
+      "scenarios": [
+        "reject"
+      ]
+    },
+    {
+      "title": "執行非退回後續處理",
+      "tech": "BAR_USR_017",
+      "path": [
+        "authorize",
+        "reject",
+        "followup"
+      ],
+      "node": "notifyNonSendBack",
+      "scenarios": [
+        "reject"
+      ]
+    },
+    {
+      "title": "執行後續通知並結束本次編排",
+      "tech": "BOA_USR_019",
+      "path": [
+        "authorize",
+        "reject",
+        "notify"
+      ],
+      "node": "notifyCommon",
+      "scenarios": [
+        "reject"
+      ]
     }
-  ]
+  ],
+  "flowScenarios": {
+    "maker-checker": [
+      "approve-yes",
+      "approve-no",
+      "approve-unknown",
+      "sendback",
+      "reject"
+    ],
+    "maker-create": [
+      "approve-yes",
+      "approve-no",
+      "approve-unknown",
+      "sendback",
+      "reject"
+    ],
+    "confirm": [
+      "approve-yes",
+      "approve-no",
+      "approve-unknown",
+      "sendback",
+      "reject"
+    ],
+    "boa-auth-002": [
+      "approve-yes",
+      "approve-no",
+      "approve-unknown",
+      "sendback",
+      "reject"
+    ],
+    "authwf2010": [
+      "approve-yes",
+      "approve-no",
+      "approve-unknown",
+      "sendback",
+      "reject"
+    ],
+    "initial-requirements": [
+      "approve-yes",
+      "approve-no",
+      "approve-unknown",
+      "sendback",
+      "reject"
+    ],
+    "persist-per-path": [
+      "approve-yes",
+      "approve-no",
+      "approve-unknown",
+      "sendback",
+      "reject"
+    ],
+    "persist-detail": [
+      "approve-yes",
+      "approve-no",
+      "approve-unknown",
+      "sendback",
+      "reject"
+    ],
+    "checker": [
+      "approve-yes",
+      "approve-no",
+      "approve-unknown",
+      "sendback",
+      "reject"
+    ],
+    "checker-approve": [
+      "approve-yes",
+      "approve-no",
+      "approve-unknown",
+      "sendback",
+      "reject"
+    ],
+    "checker-completion": [
+      "approve-yes",
+      "approve-no",
+      "approve-unknown"
+    ],
+    "checker-final": [
+      "approve-yes"
+    ],
+    "checker-partial": [
+      "approve-no"
+    ],
+    "checker-sendback": [
+      "sendback"
+    ],
+    "checker-reject": [
+      "reject"
+    ]
+  }
 });

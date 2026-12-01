@@ -48,7 +48,7 @@ registerData("catalog", {
   },
   "checkerApprove": {
     "group": "checker",
-    "title": "提交 Approve",
+    "title": "提交核決決定",
     "tech": "POST /transaction/authorize",
     "layer": "bff",
     "effects": [],
@@ -652,6 +652,161 @@ registerData("catalog", {
       "boa-auth-002",
       "authwf2010",
       "query"
+    ]
+  },
+  "approvePartial": {
+    "group": "routing",
+    "title": "保存本次核決，等待後續核決要求",
+    "tech": "approvalCompleted=no",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "authorize",
+      "partial"
+    ]
+  },
+  "sendBackRoute": {
+    "group": "routing",
+    "title": "執行退回相關處理",
+    "tech": "authorizerAction=sendBack",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "authorize",
+      "sendback"
+    ]
+  },
+  "rejectRoute": {
+    "group": "routing",
+    "title": "執行拒絕相關處理",
+    "tech": "authorizerAction=reject",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "authorize",
+      "reject"
+    ]
+  },
+  "sendBackOp": {
+    "group": "routing",
+    "title": "執行交易專屬退回操作",
+    "tech": "OPType 5",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "authorize",
+      "sendback",
+      "op5"
+    ]
+  },
+  "rejectOp": {
+    "group": "routing",
+    "title": "執行交易專屬拒絕操作",
+    "tech": "OPType 4",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "authorize",
+      "reject",
+      "op4"
+    ]
+  },
+  "authorizePartial": {
+    "group": "routing",
+    "title": "處理本次核決結果",
+    "tech": "BOA_AUTH_008_1",
+    "layer": "call",
+    "effects": [
+      "queue-write",
+      "ej-write"
+    ],
+    "conditional": [
+      "queue-write",
+      "ej-write"
+    ],
+    "path": [
+      "authorize",
+      "partial",
+      "bar-authorize"
+    ]
+  },
+  "authorizeSendBack": {
+    "group": "routing",
+    "title": "處理退回核決結果",
+    "tech": "BOA_AUTH_008_1",
+    "layer": "call",
+    "effects": [
+      "queue-write",
+      "ej-write"
+    ],
+    "conditional": [
+      "queue-write",
+      "ej-write"
+    ],
+    "path": [
+      "authorize",
+      "sendback",
+      "bar-authorize"
+    ]
+  },
+  "authorizeReject": {
+    "group": "routing",
+    "title": "處理拒絕核決結果",
+    "tech": "BOA_AUTH_008_1",
+    "layer": "call",
+    "effects": [
+      "queue-write",
+      "ej-write"
+    ],
+    "conditional": [
+      "queue-write",
+      "ej-write"
+    ],
+    "path": [
+      "authorize",
+      "reject",
+      "bar-authorize"
+    ]
+  },
+  "sendBackNavigate": {
+    "group": "routing",
+    "title": "將流程交還 Maker",
+    "tech": "BOA_BPM_008 · Navigate",
+    "layer": "call",
+    "effects": [
+      "bpm-advance"
+    ],
+    "conditional": [
+      "bpm-advance"
+    ],
+    "path": [
+      "authorize",
+      "sendback",
+      "navigate"
+    ]
+  },
+  "notifyNonSendBack": {
+    "group": "routing",
+    "title": "執行非退回後續處理",
+    "tech": "BAR_USR_017",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "authorize",
+      "partial",
+      "followup"
+    ]
+  },
+  "notifyCommon": {
+    "group": "routing",
+    "title": "執行後續通知並結束本次編排",
+    "tech": "BOA_USR_019",
+    "layer": "bff",
+    "effects": [],
+    "path": [
+      "authorize",
+      "partial",
+      "notify"
     ]
   },
   "authwf": {
