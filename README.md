@@ -2,6 +2,10 @@
 
 在瀏覽器開啟這個資料夾的 `index.html`，保留所有檔案的相對位置。網頁沒有外部資源。如果瀏覽器限制開啟本機檔案，在此資料夾執行 `python3 -m http.server 8765 --bind 127.0.0.1`，再開啟本機 HTTP 服務（127.0.0.1:8765）。
 
+## V5 · Interactive Execution Engine
+
+技術畫布工具列的「執行除錯器」提供本機教學模擬：逐步執行、Previous/Next、Step Into/Over/Out、Call Stack、歷程、播放/暫停、目前節點高亮及 Overview/Input/Output/Variables/State Changes/Evidence Inspector。它依流程 `steps`、`when` 和 `routes` DAG 推進，不執行 GBP 服務或 Oracle 交易。無來源的 producer、runtime I/O 與資料庫 Before/After 顯示 UNKNOWN。架構、限制、測試及交接請見 [V5 Interactive Execution Engine 文件](docs/interactive-engine/README.md)。
+
 ## Gateway 多路徑技術畫布
 
 Initialize、Confirm、Authorize 的已建模 Gateway 同時保留所有替代路徑；選擇只改變高亮，支持多路分流、匯流、獨立 End 與各位置的條件。見 [Gateway 多路徑維護](docs/gateway-v4.md)。

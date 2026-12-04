@@ -15,6 +15,16 @@
 
 先讀 [V3 閱讀層與分支維護](docs/layered-v3.md)。精簡視角是既有流程證據的教學投影，不是第二套執行引擎。
 
+## V5 互動執行理解引擎
+
+新增或修改執行除錯器前，先讀 [V5 文件索引](docs/interactive-engine/README.md) 與 [執行資料契約](docs/interactive-engine/01_EXECUTION_ARCHITECTURE.md)。`app/execution.js` 是獨立於 DOM 的教學模擬模型；linear flow 依 `steps`/`when`，route flow 依 `routes.entry`/`edges`/`gates`。不可依 DOM、卡片座標或 layout 投影推導執行順序。
+
+教學 Session 狀態標 SIMULATED；靜態流程/配置推導標 DERIVED；直接 runtime 證據才可標 VERIFIED；缺證據一律 UNKNOWN。不可把變數選擇當成 producer 已執行，不可合成 I/O 或 DB before/after。未知、未建模多路徑、handoff 或事件語意應停止，不可以 DAG 猜測 BPMN Runtime。
+
+Gateway 變數按 occurrence path 與 scope 分開；改早期條件要失效後續歷史。Previous 只回復本機模擬 snapshot，不是 Oracle rollback。自動播放維持唯一 timer，對等待、UNKNOWN、handoff、End 及頁面離開清理 timer。UI 必須保留系統色彩與原單一畫布。
+
+驗收至少執行 `node tools/test-execution.js`、`node tools/test-routing.js`、`node tools/test-browser.js`、`git diff --check`，並更新 [V5 測試報告](docs/interactive-engine/10_TEST_REPORT.md) 與交接。效能數據需有實測命令和樣本；不能以代理值冒充 FPS/heap。
+
 ## V2 跨系統架構
 
 新增元件責任、系統色彩或 API 版本時，先讀 [V2 架構及語意色彩維護](docs/architecture-v2.md)。架構總覽與研究入口不是第二條執行主線，不得以責任關係推定執行順序。
