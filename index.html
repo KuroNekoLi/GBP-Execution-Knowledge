@@ -11,6 +11,7 @@
   <script defer src="app/render.js"></script>
   <script defer src="app/architecture.js"></script>
   <script defer src="app/layered.js"></script>
+  <script defer src="app/execution.js"></script>
   <script defer src="app/main.js"></script>
 </head>
 <body>
@@ -21,6 +22,7 @@
     </div>
     <div class="tools">
       <button id="view-toggle" type="button" aria-pressed="false">精簡視角</button>
+      <button id="execution-toggle" type="button" aria-pressed="false">執行除錯器</button>
       <button class="technical-only" id="mark-toggle" type="button" aria-pressed="true" title="顯示或隱藏執行層與步驟效果">執行標記</button>
       <button id="search-toggle" type="button" aria-label="搜尋流程或證據" aria-controls="search-panel" aria-expanded="false">
         <span class="search-icon" aria-hidden="true"></span>
@@ -33,6 +35,26 @@
       </div>
     </div>
   </header>
+  <section id="execution-panel" class="execution-panel" aria-label="互動執行除錯器" hidden>
+    <div class="execution-controls">
+      <button id="exec-start" type="button">開始</button>
+      <button id="exec-prev" type="button" aria-label="上一步">◀</button>
+      <button id="exec-next" type="button">下一步</button>
+      <button id="exec-into" type="button">Step Into</button>
+      <button id="exec-over" type="button">Step Over</button>
+      <button id="exec-out" type="button">Step Out</button>
+      <button id="exec-play" type="button">播放</button>
+      <button id="exec-pause" type="button" disabled>暫停</button>
+      <button id="exec-stop" type="button">停止</button>
+      <button id="exec-reset" type="button">重設</button>
+      <button id="exec-inspect" type="button">檢視目前</button>
+      <label>速度 <select id="exec-speed" aria-label="播放速度"><option value="1200">慢</option><option value="700" selected>正常</option><option value="300">快</option></select></label>
+      <label><input id="exec-follow" type="checkbox" checked> 跟隨目前步驟</label>
+      <span id="exec-status" role="status">尚未開始</span>
+    </div>
+    <div class="execution-meta"><progress id="exec-progress" max="1" value="0"></progress><span id="exec-position">0 / 0</span><span id="exec-current"></span></div>
+    <div class="execution-details"><div><strong>Call Stack</strong><ol id="exec-stack"></ol></div><div><strong>歷程</strong><ol id="exec-history"></ol></div></div>
+  </section>
   <section hidden id="layered" aria-label="交易執行探索器"></section>
   <main id="viewport" tabindex="0" aria-label="可拖曳的執行流程圖">
     <div id="world"><svg id="edges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div id="nodes"></div></div>

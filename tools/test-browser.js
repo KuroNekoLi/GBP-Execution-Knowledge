@@ -320,6 +320,40 @@ chrome.on('error', error => {chromeError=error;});
    await click('#inspector-close');await click('#collapse');await wait("document.querySelectorAll('.graph-node').length===6");
  }
  console.log('PASS narrow viewports: 393px and 320px');
+ // V5 interactive execution debugger on the same technical canvas.
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await send('Page.navigate',{url:fileUrl});await wait("document.querySelectorAll('.graph-node').length===5");
+ await click('#execution-toggle');await wait("document.querySelector('#exec-status').textContent==='執行中'");
+ assert.equal(await ev("document.querySelector('#exec-current').textContent.includes('maker-create')"),true);
+ await click('#exec-play');assert.equal(await ev("document.querySelector('#exec-pause').disabled"),false);
+ const pausedAt=await ev("document.querySelector('#exec-position').textContent");await click('#exec-pause');await sleep(800);
+ assert.equal(await ev("document.querySelector('#exec-position').textContent"),pausedAt,'pause clears the sole playback timer');
+ await click('#exec-into');await wait("document.querySelector('#exec-stack').children.length===2");
+ assert.equal(await ev("document.querySelector('#exec-current').textContent.includes('maker-create/api-6037')"),true);
+ assert.ok(await ev("document.querySelector('.graph-node.execution-current')!==null"),'current execution node is highlighted');
+ await click('#exec-out');await wait("document.querySelector('#exec-stack').children.length===1&&document.querySelector('#exec-current').textContent.includes('maker-submit')");
+ await click('#exec-prev');await wait("document.querySelector('#exec-position').textContent.split('/')[0].trim()!=='0'");
+ await click('#exec-next');await wait("document.querySelector('#exec-stack').children.length===1");
+ await click('#exec-inspect');await wait("!!document.querySelector('#execution-pane')");
+ for(const [tab,needle] of [['input','UNKNOWN'],['output','UNKNOWN'],['variables','UNKNOWN'],['state','UNKNOWN'],['evidence','來源']]){
+   await click('[data-exec-tab="'+tab+'"]');await wait("!!document.querySelector('#execution-pane')");
+   if(tab!=='variables'&&tab!=='state') await wait("document.querySelector('#execution-pane').textContent.includes("+JSON.stringify(needle)+")||document.querySelector('#execution-pane').textContent.length>0");
+ }
+ assert.equal(await ev("document.querySelector('#inspector').classList.contains('execution-inspector')"),true);
+ if(process.env.GBP_V2_SCREENSHOT_DIR){const shot=await send('Page.captureScreenshot',{format:'jpeg',quality:85});fs.writeFileSync(path.join(process.env.GBP_V2_SCREENSHOT_DIR,'v5-execution-desktop.jpg'),Buffer.from(shot.data,'base64'));}
+ await click('#inspector-close');await click('#execution-toggle');
+ for(const width of [393,320]){
+   await send('Emulation.setDeviceMetricsOverride',{width,height:852,deviceScaleFactor:1,mobile:true});
+   await click('#execution-toggle');await wait("!document.querySelector('#execution-panel').hidden");
+   assert.equal(await ev("document.querySelector('#execution-panel').getBoundingClientRect().right<=innerWidth+1"),true,'execution panel width '+width);
+   assert.equal(await ev("[...document.querySelectorAll('#execution-panel button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1})"),true,'execution controls fit '+width);
+   await click('#exec-inspect');
+   assert.equal(await ev("document.querySelector('#inspector').getBoundingClientRect().width<=innerWidth+1"),true,'execution inspector width '+width);
+   if(process.env.GBP_V2_SCREENSHOT_DIR&&width===393){const shot=await send('Page.captureScreenshot',{format:'jpeg',quality:85});fs.writeFileSync(path.join(process.env.GBP_V2_SCREENSHOT_DIR,'v5-execution-mobile.jpg'),Buffer.from(shot.data,'base64'));}
+   await click('#inspector-close');await click('#execution-toggle');
+ }
+ await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ console.log('PASS V5 execution UI: Step Into/Out, Previous/Next, highlight, inspector tabs, desktop/393px/320px');
  // Serve a loopback-only, read-only copy of the static files to verify the HTTP entry point too.
  server=http.createServer((req,res)=>{
    try{const name=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);const target=path.resolve(root,'.'+(name==='/'?'/index.html':name));

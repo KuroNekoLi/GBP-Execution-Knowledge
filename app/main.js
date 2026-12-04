@@ -10,6 +10,7 @@
   const results = $('results');
   const inspector = $('inspector');
   const inspection = $('inspection');
+  const executionPanel = $('execution-panel');
   const canvas = createCanvas(viewport, $('world'), $('zoom-reset'));
   const flows = new Map();
   const opened = new Set();
@@ -27,6 +28,9 @@
   let requirement="yes";
   const branchFocus={};
   let mappingRows=[];
+  let executionSession = null;
+  let playbackTimer = null;
+  let executionTab = 'overview';
   const decisionLabels = {
     initializeApi: { '6037': '6037 · /transaction/initialize', '100000': '100000 · /transaction/v2/initialize' },
     confirmApi: { '6038': '6038 · /transaction/confirm', '100030': '100030 · /orch_api/transaction/save-confirm' },
@@ -106,6 +110,7 @@
       if(item?.branchAxis&&scenario.values[item.branchAxis]!==next.values[item.branchAxis])delete branchFocus[key];
     }
     scenario = next;
+    executionSession?.setScenario(next);
     Layered.render(scenario.values);
     selected = anchorPath;
     refreshScenarioSummary();
@@ -172,6 +177,11 @@
     applySystemFocus();
     visible.clear();
     for (const item of graph.nodes) visible.set(item.path, item);
+    const run = executionSession?.getState();
+    if (run) {
+      for (const path of run.executedPaths) visible.get(path)?.element.classList.add('execution-done');
+      if (run.currentPath && visible.has(run.currentPath)) visible.get(run.currentPath).element.classList.add('execution-current');
+    }
     visible.get(focusPath)?.element.querySelector('.node-action').focus({ preventScroll: true });
   }
 
@@ -303,16 +313,103 @@
     evidenceRequest++;
     inspector.hidden = true;
     inspector.classList.remove("architecture-mode");
+    inspector.classList.remove('execution-inspector');
   }
 
   function openInspector(title) {
     const newlyOpened = inspector.hidden;
     inspector.hidden = false;
     inspector.classList.remove("architecture-mode");
+    inspector.classList.remove('execution-inspector');
     $('inspector-title').textContent = title;
     inspection.textContent = '載入研究資料…';
     if (newlyOpened) $('inspector-close').focus({ preventScroll: true });
     return ++evidenceRequest;
+  }
+
+  const escapeHtml = value => View.esc(String(value ?? ''));
+  function renderExecutionControls(state = executionSession?.getState()) {
+    if (!state) return;
+    const labels = { idle:'尚未開始', running:'執行中', paused:'已暫停', 'awaiting-evidence':'待補證據／人工接續', ended:'已到流程終點', stopped:'已停止' };
+    $('exec-status').textContent = labels[state.status] || state.status;
+    $('exec-position').textContent = `${state.progress.current} / ${state.progress.total}`;
+    $('exec-progress').max = Math.max(1, state.progress.total);
+    $('exec-progress').value = state.progress.current;
+    $('exec-current').textContent = state.currentTitle ? `${state.currentTitle} · ${state.currentPath || ''}` : (state.waiting?.source || '');
+    $('exec-next').disabled = ['idle','stopped','ended','awaiting-evidence'].includes(state.status);
+    $('exec-prev').disabled = state.progress.current === 0;
+    $('exec-into').disabled = !state.currentStep?.detail;
+    $('exec-over').disabled = !state.currentStep?.detail;
+    $('exec-out').disabled = state.stack.length < 2;
+    $('exec-play').disabled = ['idle','stopped','ended','awaiting-evidence'].includes(state.status);
+    $('exec-pause').disabled = !playbackTimer;
+    $('exec-stack').innerHTML = state.stack.map((f,i)=>`<li ${i===state.stack.length-1?'aria-current="step"':''}>${escapeHtml(f.flowId)} · ${escapeHtml(f.path || 'root')}</li>`).join('');
+    $('exec-history').innerHTML = state.history.slice(-12).map((h,i)=>`<li ${i===state.history.length-1?'aria-current="step"':''} title="${escapeHtml(h.occurrencePath)}">${escapeHtml(h.title)} · ${escapeHtml(h.status)}</li>`).join('');
+  }
+  async function revealExecutionPath(path) {
+    if (!path) return;
+    const segments = path.split('/');
+    let flowId = config.root, prefix = '';
+    for (let i=0;i<segments.length;i++) {
+      const flow = await loadFlow(flowId);
+      const step = flow.steps.find(item=>item.id===segments[i]);
+      if (!step) break;
+      prefix = prefix ? prefix+'/'+step.id : step.id;
+      if (i < segments.length-1 && step.detail) {
+        opened.add(prefix);
+        flowId = step.detail;
+      }
+    }
+    draw();
+    const node = visible.get(path);
+    if (node && $('exec-follow').checked) canvas.show(node, false);
+  }
+  function renderExecutionInspector(tab = executionTab) {
+    if (!executionSession) return;
+    executionTab = tab;
+    const state = executionSession.getState();
+    inspector.hidden = false;
+    inspector.classList.remove('architecture-mode');
+    inspector.classList.add('execution-inspector');
+    $('inspector-title').textContent = '執行檢查器';
+    const tabs = [['overview','概覽'],['input','輸入'],['output','輸出'],['variables','變數'],['state','狀態轉移'],['evidence','證據']];
+    const body = $('inspection');
+    body.innerHTML = `<nav class="execution-tabs" aria-label="執行檢查器分頁">${tabs.map(([key,label])=>`<button type="button" data-exec-tab="${key}" aria-pressed="${key===tab}">${label}</button>`).join('')}</nav><div class="execution-pane" id="execution-pane">載入中…</div>`;
+    const pane = $('execution-pane');
+    if (tab === 'variables') {
+      const rows = Object.entries(state.variables).map(([path,v])=>`<tr><td>${escapeHtml(path)}</td><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.value)}</td><td>${escapeHtml(v.possibleValues?.join(', ')||'UNKNOWN')}</td><td>${escapeHtml(v.scope)}</td><td>${escapeHtml(v.status)}</td><td class="${v.producerStatus==='UNKNOWN'?'trust-unknown':'trust-simulated'}">${escapeHtml(v.producer)} · ${escapeHtml(v.producerStatus)}<br>${escapeHtml(v.input)}</td><td>${v.evidenceReference?`<button type="button" data-record="${escapeHtml(v.evidenceReference)}">${escapeHtml(v.evidenceReference)}</button>`:'UNKNOWN'}</td></tr>`);
+      pane.innerHTML = rows.length ? `<table class="execution-table"><thead><tr><th>Occurrence</th><th>變數</th><th>值</th><th>可能值</th><th>Scope</th><th>選值狀態</th><th>Producer / Input</th><th>證據</th></tr></thead><tbody>${rows.join('')}</tbody></table><p>變數值是教學情境或使用者選擇；靜態來源推導不代表 producer 在 runtime 已執行。未有來源證據者保持 UNKNOWN。</p>` : '<p class="trust-unknown">目前沒有已導出的變數；流程 producer 未建模時顯示 UNKNOWN。</p>';
+      return;
+    }
+    const step = state.currentStep || state.history.at(-1);
+    if (!step) { pane.innerHTML = '<p>開始執行後顯示目前步驟資訊。</p>'; return; }
+    const nodeId = step.node || step.nodeId;
+    const renderEvidence = evidence => {
+      if (!evidence) { pane.innerHTML = '<p class="trust-unknown">沒有可讀取的靜態證據。未推造 runtime payload。</p>'; return; }
+      if (tab === 'overview') pane.innerHTML = `<p><strong>${escapeHtml(step.title)}</strong></p><p>${escapeHtml(step.occurrencePath || state.currentPath || '')}</p><p class="trust-simulated">執行狀態：SIMULATED · 教學導覽，不代表執行了 GBP 交易。</p><p>證據可信度：${escapeHtml(evidence.kind || 'UNKNOWN')}</p>`;
+      else if (tab === 'input' || tab === 'output') {
+        const value = evidence[tab === 'input' ? 'inp' : 'out'];
+        pane.innerHTML = value ? `<p>${escapeHtml(evidence.kind || '靜態資料')} · ${escapeHtml(evidence.source || '')}</p><pre>${escapeHtml(value)}</pre>` : '<p class="trust-unknown">此步驟沒有記錄輸入／輸出證據（UNKNOWN）。沒有合成 payload。</p>';
+      } else if (tab === 'state') {
+        const transitions = evidence.execution?.effects || [];
+        pane.innerHTML = transitions.length ? `<p>${escapeHtml(evidence.execution.basis || '')}</p><ul>${transitions.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>` : '<p class="trust-unknown">此步驟沒有已建模的狀態轉移；標示 UNKNOWN。</p>';
+      } else pane.innerHTML = `<dl><dt>來源</dt><dd>${escapeHtml(evidence.source || 'UNKNOWN')}</dd><dt>資料類型</dt><dd>${escapeHtml(evidence.kind || 'UNKNOWN')}</dd><dt>限制與註記</dt><dd>${escapeHtml(evidence.note || '沒有附加註記')}</dd></dl>`;
+    };
+    if (!nodeId) { pane.innerHTML = '<p class="trust-unknown">此步驟未關聯研究節點；證據為 UNKNOWN。</p>'; return; }
+    Data.evidence(nodeId).then(renderEvidence).catch(()=>renderEvidence(null));
+  }
+  function stopPlayback() { if (playbackTimer) clearTimeout(playbackTimer); playbackTimer = null; renderExecutionControls(); }
+  function schedulePlayback() {
+    if (playbackTimer || !executionSession) return;
+    playbackTimer = setTimeout(async () => {
+      playbackTimer = null;
+      const state = await executionSession.next();
+      renderExecutionControls(state); draw();
+      if (state.currentPath) await revealExecutionPath(state.currentPath);
+      if (state.status === 'running') schedulePlayback();
+      else stopPlayback();
+    }, Number($('exec-speed').value));
+    renderExecutionControls();
   }
 
   async function showRecord(id, childFlow) {
@@ -401,6 +498,11 @@
       const value=branchChoice.dataset.branchChoice;
       if(anchor?.branchAxis==='authorizationRequired')requirement=value;
       if(branchChoice.dataset.scenario)selectScenario(branchChoice.dataset.scenario);
+      const run = executionSession?.getState();
+      if (run?.currentPath === card.dataset.path && executionSession) {
+        executionSession.chooseGate(card.dataset.path, value);
+        stopPlayback();
+      }
       branchFocus[card.dataset.path]=value;
       selected=card.dataset.path;
       draw();
@@ -445,6 +547,34 @@
     else showRecord(match.dataset.record);
   });
   $('inspector-close').addEventListener('click', closeInspector);
+  $('execution-toggle').addEventListener('click', async () => {
+    const show = executionPanel.hidden;
+    executionPanel.hidden = !show;
+    $('execution-toggle').setAttribute('aria-pressed', String(show));
+    if (show && executionSession?.getState().status === 'idle') await executionSession.start(config.root);
+    renderExecutionControls(); draw();
+  });
+  $('exec-start').addEventListener('click', async () => { stopPlayback(); await executionSession.start(config.root); renderExecutionControls(); draw(); });
+  const runCommand = async command => {
+    if (!executionSession) return;
+    stopPlayback();
+    const state = await executionSession[command]();
+    renderExecutionControls(state); draw();
+    if (state.currentPath) await revealExecutionPath(state.currentPath);
+  };
+  $('exec-prev').addEventListener('click',()=>runCommand('previous'));
+  $('exec-next').addEventListener('click',()=>runCommand('next'));
+  $('exec-into').addEventListener('click',()=>runCommand('stepInto'));
+  $('exec-over').addEventListener('click',()=>runCommand('stepOver'));
+  $('exec-out').addEventListener('click',()=>runCommand('stepOut'));
+  $('exec-play').addEventListener('click',schedulePlayback);
+  $('exec-pause').addEventListener('click',stopPlayback);
+  $('exec-stop').addEventListener('click',()=>{stopPlayback();executionSession.stop();draw();});
+  $('exec-reset').addEventListener('click',()=>{stopPlayback();executionSession.reset();draw();});
+  $('exec-inspect').addEventListener('click',()=>renderExecutionInspector());
+  $('execution-panel').addEventListener('click',event=>{const tab=event.target.closest('[data-exec-tab]');if(tab)renderExecutionInspector(tab.dataset.execTab);});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlayback();});
+  window.addEventListener('pagehide',stopPlayback);
   $("system-focus").addEventListener("change", applySystemFocus);
   $("architecture-toggle").addEventListener("click", () => {
     if (!config) return;
@@ -506,6 +636,7 @@
         const opt = document.createElement("option"); opt.value=id; opt.textContent=label; $("system-focus").append(opt);
       }
       scenario = config.scenarios?.find(s => s.id === config.defaultScenario) || config.scenarios?.[0] || { id: 'default', values: {} };
+      executionSession = GbpExecution.create({root:config.root,scenario,loadFlow,getFlow:id=>flows.get(id),onChange:state=>{renderExecutionControls(state);draw();}});
       const root = await loadFlow(config.root);
       $('graph-title').textContent = root.title;
       $('graph-scope').textContent = [root.code, root.summary].filter(Boolean).join(' · ');
