@@ -133,10 +133,10 @@ registerData("evidence/checker", {
     }
   },
   "checkerApprove": {
-    "tech": "POST /transaction/authorize",
-    "source": "CodePilot MCP · GBP KB_19_Checker與BFF的BPM執行責任分工 §2–6；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html · MODELS.v187",
+    "tech": "POST /transaction/authorize · 6039 / POST /transaction/v2/authorize · 6097",
+    "source": "CodePilot MCP · GBP KB_19_Checker與BFF的BPM執行責任分工 §2–6；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html · MODELS.v187；2026-12-03 BARGADEV20 URI Mapping 查證；保存 MODELS.v2",
     "kind": "既有版本靜態研究",
-    "note": "選取 rekey 通過；最終 Approve 可探索 exceptionRaised=no／yes；未知結果停止展示，不推定實際例外行為。",
+    "note": "兩種 API 不是連續呼叫；預設 OP2 各自指向 BOA_UTLC_SRVC_PRCSS_003 v187 與 BOA_UTLC_SRVC_PRCSS_003_v2 v2。實際交易 API 選擇依配置，不能由本教學推定。",
     "inp": "",
     "out": "",
     "extra": "",
@@ -358,9 +358,9 @@ registerData("evidence/checker", {
   },
   "approveOp10": {
     "tech": "OPType 10",
-    "source": "CodePilot MCP · GBP KB_19_Checker與BFF的BPM執行責任分工 §2–6；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html · MODELS.v187；CodePilot MCP · GBP_KB_20_Approve_Reject後的User_BPM終止機制 §2–5",
+    "source": "CodePilot MCP · GBP KB_19_Checker與BFF的BPM執行責任分工 §2–6；MC_003_Checker_V1_V2_Complete_BPMN_Explorer.html · MODELS.v187；CodePilot MCP · GBP_KB_20_Approve_Reject後的User_BPM終止機制 §2–5；2026-12-03 BARGADEV20 Oracle 唯讀重查：BOA_URIS / BOA_URI_TXN_BPM_PROCESS_MPNG / BOA_ACT_RE_PROCDEF / BOA_ACT_GE_BYTEARRAY；XMLTABLE",
     "kind": "既有版本靜態研究",
-    "note": "保存的 BPMN 有此節點。歷史 DEV 樣本未證實個別交易配置或執行了 OP10。",
+    "note": "保存的 BPMN 有此節點。歷史 DEV 樣本未證實個別交易配置或執行了 OP10。 2026-12-03 Oracle 統計 URI 6039 無 OP10 Mapping；缺少配置的 framework 行為未驗。",
     "inp": "核准服務結果（實際欄位待驗）",
     "out": "供後續 Set BizAttributes 使用的結果（實際 Mapping 待驗）",
     "extra": "",

@@ -18,7 +18,9 @@ registerData("nodes/lifecycle", {
     "desc": "新交易時建立或定位 Process Instance 與初始 Task；前端操作及實際入口依配置。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "v2EntryAtlas"
+    ]
   },
   "makerForm": {
     "title": "填寫與保存交易資料",
@@ -65,7 +67,8 @@ registerData("nodes/lifecycle", {
       "convert",
       "navigate",
       "checkerApprove",
-      "lifecycleReview"
+      "lifecycleReview",
+      "v2Architecture"
     ]
   },
   "fourEye": {

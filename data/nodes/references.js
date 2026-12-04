@@ -12,7 +12,9 @@ registerData("nodes/references", {
       "bff",
       "navigate",
       "architectureRoles",
-      "fourEye"
+      "fourEye",
+      "v2EntryAtlas",
+      "v2Dispatch"
     ]
   },
   "need": {
@@ -20,7 +22,10 @@ registerData("nodes/references", {
     "desc": "回答「這筆交易需不需要核決？」不等同已建立核決工作。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "v2BarRouting",
+      "v2Engine"
+    ]
   },
   "ej20": {
     "title": "取得相關交易資訊",
@@ -34,7 +39,10 @@ registerData("nodes/references", {
     "desc": "進行該分支的交易相關處理；不可由此推定 Queue 已建立或 Host commit。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "v2Dispatch",
+      "v2TradeCase"
+    ]
   },
   "persist": {
     "title": "將核決工作保存至 Oracle",
@@ -70,7 +78,9 @@ registerData("nodes/references", {
       "persist",
       "convert",
       "architectureRoles",
-      "queueStateLifecycle"
+      "queueStateLifecycle",
+      "v2Activiti",
+      "v2Stack"
     ]
   },
   "evidence": {

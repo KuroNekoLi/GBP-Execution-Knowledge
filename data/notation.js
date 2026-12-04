@@ -14,5 +14,15 @@ registerData("notation", {
     "queue-write": "寫入核決佇列",
     "queue-assign": "認領核決佇列",
     "queue-read": "查詢核決佇列"
+  },
+  "systems": {
+    "angular": "Angular / 業務操作",
+    "bff": "BFF",
+    "bar": "BAR",
+    "admin": "Admin / UMS",
+    "activiti": "Activiti User BPM",
+    "oracle": "Oracle",
+    "host": "Host / Microservice",
+    "shared": "共享／跨系統"
   }
 });

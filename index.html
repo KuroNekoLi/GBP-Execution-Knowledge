@@ -9,6 +9,8 @@
   <script defer src="app/layout.js"></script>
   <script defer src="app/canvas.js"></script>
   <script defer src="app/render.js"></script>
+  <script defer src="app/architecture.js"></script>
+  <script defer src="app/layered.js"></script>
   <script defer src="app/main.js"></script>
 </head>
 <body>
@@ -18,24 +20,35 @@
       <span id="graph-scope"></span>
     </div>
     <div class="tools">
-      <button id="mark-toggle" type="button" aria-pressed="true" title="顯示或隱藏執行層與步驟效果">執行標記</button>
+      <button id="view-toggle" type="button" aria-pressed="false">精簡視角</button>
+      <button class="technical-only" id="mark-toggle" type="button" aria-pressed="true" title="顯示或隱藏執行層與步驟效果">執行標記</button>
       <button id="search-toggle" type="button" aria-label="搜尋流程或證據" aria-controls="search-panel" aria-expanded="false">
         <span class="search-icon" aria-hidden="true"></span>
       </button>
-      <button id="collapse" type="button">全部收合</button>
-      <div class="zoom">
+      <button class="technical-only" id="collapse" type="button">全部收合</button>
+      <div class="zoom technical-only">
         <button id="zoom-out" type="button" aria-label="縮小">−</button>
         <button id="zoom-reset" type="button" aria-label="回到起點">100%</button>
         <button id="zoom-in" type="button" aria-label="放大">+</button>
       </div>
     </div>
   </header>
+  <section hidden id="layered" aria-label="交易執行探索器"></section>
   <main id="viewport" tabindex="0" aria-label="可拖曳的執行流程圖">
     <div id="world"><svg id="edges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div id="nodes"></div></div>
+    <div class="system-tools" aria-label="系統視角">
+      <button id="architecture-toggle" type="button" aria-controls="inspector">架構總覽</button>
+      <label for="system-focus" class="sr-only">聚焦系統</label>
+      <select id="system-focus" aria-label="聚焦系統"><option value="all">全部系統</option></select>
+      <label for="canvas-txn" class="sr-only">交易情境</label><select id="canvas-txn" aria-label="交易情境"><option value="generic">通用交易</option><option value="533031">533031</option><option value="2009">2009</option></select>
+      <span id="focus-count" class="sr-only" role="status"></span>
+      <span id="focus-hint" hidden>目前沒有符合的已展開節點；請展開流程或查看架構總覽。</span>
+    </div>
     <p id="graph-status" role="status">載入流程中…</p>
     <div class="graph-key" aria-label="箭頭圖例">
       <span><i aria-hidden="true"></i>執行順序</span>
       <span><i class="shortcut-key" aria-hidden="true"></i>主線摘要</span>
+      <span>淡色：未選路徑</span>
       <span id="handoff-key" hidden><i class="handoff-key" aria-hidden="true"></i>人工接續</span>
     </div>
     <button id="references" class="references" type="button">研究資料</button>

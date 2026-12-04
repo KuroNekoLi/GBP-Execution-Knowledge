@@ -82,7 +82,8 @@ registerData("evidence/sendback", {
       "layer": "bar",
       "effects": [],
       "basis": "所選正常成功路徑；依既有版本靜態配置與歷史觀察，不代表每筆交易的固定執行。"
-    }
+    },
+    "system": "activiti"
   },
   "sendBackCapture": {
     "tech": "captureForm User Task",
@@ -96,7 +97,8 @@ registerData("evidence/sendback", {
       "layer": "bar",
       "effects": [],
       "basis": "所選正常成功路徑；依既有版本靜態配置與歷史觀察，不代表每筆交易的固定執行。"
-    }
+    },
+    "system": "activiti"
   },
   "sendBackInitiate": {
     "tech": "initiate User Task",
@@ -110,7 +112,8 @@ registerData("evidence/sendback", {
       "layer": "bar",
       "effects": [],
       "basis": "所選正常成功路徑；依既有版本靜態配置與歷史觀察，不代表每筆交易的固定執行。"
-    }
+    },
+    "system": "activiti"
   },
   "makerRework": {
     "tech": "人工接續 · Resume / Next / Confirm",

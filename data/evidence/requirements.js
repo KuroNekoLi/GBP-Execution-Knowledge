@@ -62,7 +62,8 @@ registerData("evidence/requirements", {
     "note": "已定位兩種可能實作路徑；以下是政策求值的概念分解，不宣稱每次執行固定 SQL 順序或刷新快取。",
     "source": "KB26 §5；KB31 §3",
     "extra": "",
-    "kind": "既有靜態研究"
+    "kind": "既有靜態研究",
+    "system": "shared"
   },
   "slab": {
     "tech": "PRD_TXN_AUTH_SLAB_DEFN",
@@ -94,7 +95,8 @@ registerData("evidence/requirements", {
         "note": "超出範例區間表示未匹配示範 Slab。區間均為教學假設。"
       }
     ],
-    "kind": "既有靜態研究與教學示例"
+    "kind": "既有靜態研究與教學示例",
+    "system": "oracle"
   },
   "matrix": {
     "tech": "PRD_TXN_AUTH_MATRIX",
@@ -136,7 +138,8 @@ registerData("evidence/requirements", {
         ],
         "note": "假設精確 Level 比對、不可自核，其他條件符合。B 或 D 一人即可滿足人數要求；此例不證明 Claim／Approve API 的完整防護。"
       }
-    ]
+    ],
+    "system": "oracle"
   },
   "response": {
     "tech": "nextApproversList / stageInfoMap",

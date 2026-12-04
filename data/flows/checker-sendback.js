@@ -4,20 +4,35 @@ registerData("flows/checker-sendback", {
   "steps": [
     {
       "id": "op5",
-      "node": "sendBackOp"
+      "node": "sendBackOp",
+      "code": "OP5 · 6039 / TXN_CODE / OP5"
     },
     {
       "id": "bar-authorize",
-      "node": "authorizeSendBack"
+      "node": "authorizeSendBack",
+      "code": "BOA_AUTH_008_1 · BAR Stack 3"
+    },
+    {
+      "id": "sendback-gate",
+      "node": "authSendBackGate"
     },
     {
       "id": "navigate",
       "node": "sendBackNavigate",
-      "detail": "sendback-navigate"
+      "detail": "sendback-navigate",
+      "code": "BOA_BPM_008 · Action 6099 → process_bar_018"
+    },
+    {
+      "id": "notify-gate",
+      "node": "authAfterNavigateGate"
     },
     {
       "id": "notify",
       "node": "notifyCommon"
+    },
+    {
+      "id": "end",
+      "node": "authEnd"
     }
   ]
 });

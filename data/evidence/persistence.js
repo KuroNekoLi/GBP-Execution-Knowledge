@@ -80,7 +80,8 @@ registerData("evidence/persistence", {
     "note": "",
     "source": "KB26 §5；KB31 §3",
     "extra": "",
-    "kind": "既有靜態研究"
+    "kind": "既有靜態研究",
+    "system": "oracle"
   },
   "masterSave": {
     "tech": "Queue Master persistence · offset 331",
@@ -153,7 +154,8 @@ registerData("evidence/persistence", {
         "note": "TXN-001（900001）教學資料，非 DEV 實際查詢結果。"
       }
     ],
-    "kind": "既有靜態研究與教學示例"
+    "kind": "既有靜態研究與教學示例",
+    "system": "oracle"
   },
   "detailBuild": {
     "tech": "insertAuthorizersFromTransactionAuthMatrix()",
@@ -206,7 +208,8 @@ registerData("evidence/persistence", {
     "note": "",
     "source": "KB26 §5；KB31 §3",
     "extra": "",
-    "kind": "既有靜態研究"
+    "kind": "既有靜態研究",
+    "system": "oracle"
   },
   "action": {
     "tech": "ACTION_VAL",
@@ -315,6 +318,7 @@ registerData("evidence/persistence", {
         "note": "TXN-001（900001）教學資料，非 DEV 實際查詢結果。"
       }
     ],
-    "kind": "既有靜態研究與教學示例"
+    "kind": "既有靜態研究與教學示例",
+    "system": "oracle"
   }
 });

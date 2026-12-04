@@ -9,7 +9,16 @@ const View = (() => {
     sequence: '內部執行順序', branch: '擇一條件分支', data: '概念拆解與資料關係'
   };
 
-  function edgePath({ from, to, kind }) {
+  function edgePath({ from, to, kind, points }) {
+    if(points?.length)return points.map((p,i)=>(i?"L":"M")+p.x+","+p.y).join(" ");
+    if(kind==='fork'){
+      const x=from.x+31, tx=to.x+31, y=from.y+from.height+3, ty=to.y-7, mid=y+14;
+      return `M${x},${y} V${mid} H${tx} V${ty}`;
+    }
+    if(kind==='join'){
+      const x=from.x+31, tx=to.x+(from.branch==='no'?100:31), y=from.y+from.height+3, ty=to.y-7, mid=ty-12;
+      return `M${x},${y} V${mid} H${tx} V${ty}`;
+    }
     if (kind === 'enter') {
       const x1 = from.x + from.width + 3;
       const y1 = from.y + from.height * .52;
@@ -48,8 +57,8 @@ const View = (() => {
     svg.setAttribute('width', graph.width);
     svg.setAttribute('height', graph.height);
     const marker = (id, color) => `<marker id="${id}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="${color}"/></marker>`;
-    svg.innerHTML = `<defs>${marker('arrow', '#315e53')}${marker('arrow-summary', '#758b95')}${marker('arrow-handoff', '#9a682c')}</defs>` +
-      graph.edges.map(edge => `<path class="edge ${edge.kind}" data-from="${esc(edge.from.path)}" data-to="${esc(edge.to.path)}" d="${edgePath(edge)}" marker-end="url(#${edge.kind === 'summary' ? 'arrow-summary' : edge.kind === 'handoff' ? 'arrow-handoff' : 'arrow'})"/>`).join('');
+    svg.innerHTML = `<defs>${marker('arrow', '#315e53')}${marker('arrow-summary', '#758b95')}${marker('arrow-handoff', '#9a682c')}${marker('arrow-muted', '#a5aeb9')}</defs>` +
+      graph.edges.map(edge => `<path class="edge ${edge.kind}${edge.dim?' branch-muted':''}${edge.conditional?' conditional-edge':''}" data-condition="${esc(edge.condition||'')}" data-from="${esc(edge.from.path)}" data-to="${esc(edge.to.path)}" d="${edgePath(edge)}" marker-end="url(#${edge.dim ? 'arrow-muted' : edge.kind === 'summary' ? 'arrow-summary' : edge.kind === 'handoff' ? 'arrow-handoff' : 'arrow'})"/>`).join('');
 
     const fragment = document.createDocumentFragment();
     for (const item of graph.nodes) {
@@ -57,15 +66,24 @@ const View = (() => {
       const meta = index[step.node];
       const title = step.title || meta?.title;
       const code = step.code || meta?.tech || '';
-      const choices = step.decision && !step.detail ? decisionChoices(step.decision) : [];
+      const choices = step.decision && !item.branchKey ? decisionChoices(step.decision) : [];
       const element = document.createElement('article');
       element.className = 'graph-node' + (selected === path ? ' selected' : '') + (item.open ? ' expanded' : '') + (item.review ? ' review-node' : '') + (choices.length || step.revisit ? ' decision-node' : '') + (step.handoff ? ' handoff-node' : '');
       element.dataset.path = path;
+      if(item.branch)element.dataset.branch=item.branch;
+      if(item.inactive)element.classList.add('branch-muted');
+      if(item.branchKey)element.classList.add('decision-node','fork-node');
+      if (step.code?.includes("→") || step.code?.includes("Stack 3")) element.classList.add("binding-node");
+      if (["authorizeApi","initializeApi","confirmApi"].includes(step.decision)) element.classList.add("api-choice-node");
+      element.dataset.system = ViewSystem.primary(meta);
+      element.dataset.systems = ViewSystem.matches(meta).join(" ");
       element.style.setProperty('--left', item.x + 'px');
       element.style.setProperty('--top', item.y + 'px');
       element.style.setProperty('--width', item.width + 'px');
       element.style.setProperty('--height', item.height + 'px');
       const layer = marked && meta?.layer;
+      const owner = meta?.system && notation.systems?.[meta.system];
+      if (owner) element.setAttribute("aria-label", owner + " · " + title);
       const effects = layer ? meta.effects : [];
       const sequence = item.review ? '研究檢視 · 非執行步驟' : String(item.number).padStart(2, '0');
       const label = [title, layer && notation.layers[layer], ...effects.map(key => effectLabel(key, notation, meta.conditional))].filter(Boolean).join('，');
@@ -75,8 +93,9 @@ const View = (() => {
         : `aria-label="查看 ${esc(label)}"`;
       element.innerHTML = `<button class="node-action" type="button" ${action} ${loading ? 'aria-busy="true"' : ''}>
         <span class="card-content">
-          <span class="card-heading"><span class="node-number" aria-hidden="true">${sequence}</span>${layer ? layerTag(layer, notation) : ''}</span>
+          <span class="card-heading"><span class="node-number" aria-hidden="true">${sequence}${item.branch?' · '+item.branch.toUpperCase():''}</span>${layer ? (owner ? `<span class="layer-tag explicit-owner" title="${esc(notation.layers[layer])}">${esc(owner)}</span>` : layerTag(layer, notation)) : ''}</span>
           <span class="node-text"><strong title="${esc(title)}">${esc(title)}</strong>${code ? `<code title="${esc(code)}">${esc(code)}</code>` : ''}</span>
+          ${item.presentation?.lines?.length ? '<span class="canvas-preview">'+item.presentation.lines.map(x=>'<span title="'+esc(x)+'">'+esc(x)+'</span>').join('')+'</span>':''}
           ${effects.length ? `<span class="card-effects">${effectTags(effects, notation, meta.conditional, 2)}</span>` : ''}
         </span>
         ${step.detail ? `<span class="expand-sign" aria-hidden="true">${loading ? '…' : item.open ? '−' : '+'}</span>` : ''}
@@ -93,6 +112,23 @@ const View = (() => {
           button.setAttribute('aria-pressed', String(choice.active));
           button.textContent = choice.label;
           button.title = choice.scope;
+          controls.append(button);
+        }
+        element.append(controls);
+      }
+      if(item.branchKey){
+        const controls=document.createElement('div');controls.className='decision-options fork-options';
+        controls.setAttribute('role','group');controls.setAttribute('aria-label',item.branchKey+'：所有路徑均保留');
+        const labels={yes:'YES',no:'NO',unknown:'待查',approve:'Approve',reject:'Reject',sendBack:'Send Back',put:'yes · OP6',create:'no · OP1',existingException:'no · 有例外'};
+        const candidates=item.branchAxis?decisionChoices(item.branchAxis):[];
+        for(const value of item.branchValues){
+          const button=document.createElement('button');button.type='button';button.dataset.branchChoice=value;
+          button.setAttribute('aria-pressed',String(item.branchSelection===value));
+          button.textContent=item.branchKey==='authorizationRequired'?(value==='yes'?'YES · 需要核決':'NO · 不需核決'):labels[value]||value;
+          if(item.branchKey==='menuInitiation'&&item.branchAxis==='menuInitiation')button.textContent=value==='yes'?'YES · captureForm':'NO · initiate';
+          const candidate=candidates.find(c=>c.value===value);
+          if(candidate)button.dataset.scenario=candidate.id;
+          button.title=item.branchKey+' = '+value+'；只改變選定路徑高亮';
           controls.append(button);
         }
         element.append(controls);
@@ -127,7 +163,7 @@ const View = (() => {
     const execution = info ? `<section class="execution-facts"><h3>執行位置與效果</h3>
       <div class="execution-tags">${layerTag(info.layer, notation)}${effectTags(info.effects, notation, info.conditional)}</div>
       <p>${esc(info.basis)}</p></section>` : '';
-    return `<p>${esc(node.desc)}</p>${execution}
+    return `<p>${esc(node.desc)}</p>${evidence.system ? `<p class="system-label" data-system="${esc(evidence.system)}">${esc(notation.systems[evidence.system])}</p>` : ""}${execution}
       <dl class="facts">
         <dt>程式／資料表</dt><dd><code>${esc(evidence.tech)}</code></dd>
         <dt>證據</dt><dd>${esc(evidence.kind)} · ${esc(evidence.source)}</dd>

@@ -4,12 +4,18 @@ registerData("flows/checker-reject", {
   "steps": [
     {
       "id": "op4",
-      "node": "rejectOp"
+      "node": "rejectOp",
+      "code": "OP4 · 6039 / TXN_CODE / OP4"
     },
     {
       "id": "bar-authorize",
       "node": "authorizeReject",
-      "detail": "reject-bar"
+      "detail": "reject-bar",
+      "code": "BOA_AUTH_008_1 · BAR Stack 3"
+    },
+    {
+      "id": "sendback-gate",
+      "node": "authSendBackGate"
     },
     {
       "id": "followup",
@@ -18,6 +24,10 @@ registerData("flows/checker-reject", {
     {
       "id": "notify",
       "node": "notifyCommon"
+    },
+    {
+      "id": "end",
+      "node": "authEnd"
     }
   ],
   "context": [

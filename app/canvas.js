@@ -15,7 +15,7 @@ function createCanvas(viewport, world, zoomLabel) {
     const gutter = Math.max(16, Math.min(84, viewport.clientWidth * .065));
     zoom = Math.min(1, (viewport.clientWidth - 2 * gutter) / GraphLayout.width);
     x = gutter;
-    y = 34;
+    y = 58;
     paint();
   }
 
@@ -82,7 +82,7 @@ function createCanvas(viewport, world, zoomLabel) {
   }, { passive: false });
 
   viewport.addEventListener('pointerdown', event => {
-    if (drag || event.button !== 0 || event.target.closest('button, a')) return;
+    if (drag || event.button !== 0 || event.target.closest('button, a, select, .system-tools')) return;
     drag = { id: event.pointerId, x: event.clientX - x, y: event.clientY - y };
     viewport.setPointerCapture(event.pointerId);
     viewport.classList.add('dragging');

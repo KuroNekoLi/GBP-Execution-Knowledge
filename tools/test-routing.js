@@ -18,66 +18,46 @@ const config = readData('graph-root');
 const index = readData('catalog');
 const flowIndex = readData('flow-index');
 const flows = new Map(fs.readdirSync(path.join(root, 'data/flows')).filter(f=>f.endsWith('.js')).map(f=>[f.slice(0,-3),readData('flows/'+f.slice(0,-3))]));
-const expected = {
-  'approve-yes': ['completion','final'],
-  'approve-exception': ['completion','final'],
-  'approve-exception-unknown': ['completion','final'],
-  'approve-no': ['completion','partial'],
-  'approve-unknown': ['completion'],
-  sendback: ['sendback'],
-  'sendback-initiate': ['sendback'],
-  reject: ['reject']
-};
-const branches = {
-  'approve-yes': ['op3','op10','save','bar-authorize','exceptions','notify'],
-  'approve-exception': ['op3','op10','save','bar-authorize','exceptions','exception-auth','exception-ej'],
-  'approve-exception-unknown': ['op3','op10','save','bar-authorize','exceptions'],
-  'approve-no': ['bar-authorize','followup','notify'],
-  sendback: ['op5','bar-authorize','navigate','notify'],
-  'sendback-initiate': ['op5','bar-authorize','navigate','notify'],
-  reject: ['op4','bar-authorize','followup','notify']
-};
-for (const scenario of config.scenarios) {
-  const steps = flowIndex.steps.filter(s=>s.scenarios.includes(scenario.id));
-  const opened = new Set(steps.map(s=>s.path.join('/')));
-  const graph = context.layout.compute(config.root,opened,flows,index,true,config.review,scenario.values);
-  const paths = Array.from(graph.nodes,n=>n.path);
-  const expectedPaths = steps.map(s=>s.path.join('/'));
-  assert.deepEqual(paths.filter(p=>p!=='@review').sort(), expectedPaths.sort(), scenario.id+' indexed path coverage');
-  const direct = prefix=>Array.from(graph.nodes).filter(n=>n.path.startsWith(prefix+'/')&&n.path.split('/').length===prefix.split('/').length+1).map(n=>n.step.id);
-  assert.deepEqual(direct('authorize'),['prepare','fetch','rekey','decide',...expected[scenario.id]],scenario.id+' direct steps');
-  if(branches[scenario.id])assert.deepEqual(direct('authorize/'+expected[scenario.id].at(-1)),branches[scenario.id],scenario.id+' branch steps');
-  for(const edge of graph.edges){
-    assert.ok(paths.includes(edge.from.path)&&paths.includes(edge.to.path));
-    assert.notEqual(edge.from.path,'@review');
-    assert.notEqual(edge.to.path,'@review');
-  }
-  if(scenario.values.authorizerAction==='approve'){
-    assert.deepEqual(direct('authorize/completion'),['fetch','allowed','type','remaining','overall','bar-response','result']);
-    assert.deepEqual(direct('authorize/completion/remaining'),['queue-input','stage','path']);
-    assert.ok(graph.edges.some(e=>e.from.path==='authorize/completion/remaining/path'&&e.to.path==='authorize/completion/overall'&&e.kind==='return'));
-    assert.ok(!graph.nodes.some(n=>n.path.startsWith('authorize/completion/')&&index[n.step.node]?.effects?.includes('queue-write')));
-  }
-  if(scenario.values.authorizerAction==='sendBack'){
-    assert.deepEqual(direct('authorize/sendback/navigate'),['find-task','variables','complete','destination',scenario.values.menuInitiation==='yes'?'capture':'initiate']);
-    assert.deepEqual(direct('maker-rework'),['find','resume','restore','edit','next','resubmit']);
-    assert.ok(graph.edges.some(e=>e.from.path==='authorize/sendback/notify'&&e.to.path==='maker-rework'&&e.kind==='handoff'));
-    assert.ok(graph.nodes.some(n=>n.path==='maker-rework/resubmit'&&n.step.revisit==='maker-submit'));
-    assert.ok(!graph.edges.some(e=>e.from.path==='maker-rework/resubmit')); // navigation link, never automatic execution
-    const collapsed=context.layout.compute(config.root,new Set(),flows,index,true,config.review,scenario.values);
-    assert.ok(collapsed.edges.some(e=>e.from.path==='authorize'&&e.to.path==='maker-rework'&&e.kind==='handoff'));
-  } else assert.ok(!paths.some(p=>p.startsWith('maker-rework')));
-  if(scenario.id==='reject'){
-    const b='authorize/reject/bar-authorize';
-    assert.deepEqual(direct(b),['fetch','allowed','queue-update','post']);
-    assert.deepEqual(direct(b+'/post'),['skip-bpm','ej-update']);
-    assert.ok(graph.edges.some(e=>e.from.path===b+'/post/ej-update'&&e.to.path==='authorize/reject/followup'&&e.kind==='return'));
-    assert.ok(!paths.some(p=>p.startsWith('authorize/completion')||p.startsWith('authorize/sendback')||p.startsWith('maker-rework')));
-    assert.ok(!graph.nodes.some(n=>n.path.startsWith('authorize/reject/')&&index[n.step.node]?.effects?.includes('bpm-advance')));
-    assert.ok(!graph.edges.some(e=>e.kind==='handoff'));
-  } else assert.ok(!paths.some(p=>p.startsWith('authorize/reject')));
-  if(scenario.id==='approve-exception-unknown')assert.ok(!graph.edges.some(e=>e.from.path==='authorize/final/exceptions'));
-  if(scenario.id==='approve-unknown')assert.ok(!graph.edges.some(e=>e.from.path==='authorize/completion/result'));
-  assert.ok(graph.edges.some(e=>e.from.path==='checker/claim'&&e.to.path==='authorize'&&e.kind==='return'));
-  console.log('PASS '+scenario.id);
+const layout=context.layout;
+const active=(g,p)=>g.nodes.some(n=>n.path===p&&!n.inactive);
+const pathset=g=>Array.from(g.nodes,n=>n.path).sort();
+for(const scenario of config.scenarios){
+ const opened=new Set(flowIndex.steps.filter(s=>s.scenarios.includes(scenario.id)).map(s=>s.path.join('/')));
+ const g=layout.compute(config.root,opened,flows,index,true,config.review,scenario.values);
+ assert.deepEqual(pathset(g).filter(p=>p!=='@review'),Array.from(opened).sort(),scenario.id+' index coverage');
+ const paths=new Set(pathset(g));
+ for(const e of g.edges){assert.ok(paths.has(e.from.path)&&paths.has(e.to.path));assert.notEqual(e.from.path,'@review');assert.notEqual(e.to.path,'@review');}
+ for(const item of g.nodes.filter(n=>n.dag)){
+   const parent=item.path.slice(0,item.path.lastIndexOf('/'));
+   for(const [a,b,value] of item.flow.routes.edges.filter(x=>x[0]===item.step.id)){
+     const edge=g.edges.find(e=>e.from.path===item.path&&e.to.path===parent+'/'+b);
+     assert.ok(edge,item.path+' -> '+b);assert.equal(edge.condition,value);
+     if(value!==undefined)assert.equal(edge.dim,item.inactive||edge.to.inactive||value!==item.branchSelection);
+   }
+ }
+ const init='maker-create/bpm-'+scenario.values.initializeApi;
+ const conf='maker-submit/bpm-'+scenario.values.confirmApi+(scenario.values.confirmApi==='100030'?'/confirm-bpm':'');
+ const auth='authorize/bpm-'+scenario.values.authorizeApi;
+ assert.ok(active(g,init+'/end'));assert.ok(active(g,conf+'/boa-auth-002'));assert.ok(!active(g,conf+'/no-op3'));
+ assert.ok(g.edges.some(e=>e.from.path===conf+'/no-approval-gate'&&e.to.path===conf+'/exception-ej'&&e.condition==='yes'));
+ assert.ok(!g.edges.some(e=>e.from.path===conf+'/exception-end'&&e.to.path==='checker'));
+ assert.equal(active(g,auth+'/ej019'),scenario.values.rekeyValidated==='yes');
+ if(scenario.values.authorizeApi==='6039'){
+   assert.equal(active(g,auth+'/final'),scenario.values.authorizerAction==='approve'&&scenario.values.approvalCompleted==='yes');
+   assert.equal(active(g,auth+'/partial'),scenario.values.authorizerAction==='approve'&&scenario.values.approvalCompleted==='no');
+   assert.equal(active(g,auth+'/reject'),scenario.values.authorizerAction==='reject');
+   assert.equal(active(g,auth+'/sendback'),scenario.values.authorizerAction==='sendBack');
+ }else assert.ok(!paths.has(auth+'/op10')&&!paths.has(auth+'/save'));
+ if(scenario.values.authorizerAction==='sendBack'&&scenario.values.authorizeApi==='6039'){
+   assert.ok(g.edges.some(e=>e.from.path===auth+'/sendback/end'&&e.to.path==='maker-rework'&&e.kind==='handoff'));
+   assert.ok(!g.edges.some(e=>e.from.path==='maker-rework/resubmit'));
+ }else assert.ok(!paths.has('maker-rework'));
+ const alt=layout.compute(config.root,opened,flows,index,true,config.review,{...scenario.values,branchFocus:{[init+'/financial']:'yes',[init+'/limit-gate']:'no',[conf+'/no-create-gate']:'yes'},authorizationRequired:'no'});
+ assert.deepEqual(pathset(alt),pathset(g));
+ assert.ok(active(alt,init+'/limit-end')&&!active(alt,init+'/end')&&!active(alt,'maker-submit'));
+ const alt2=layout.compute(config.root,opened,flows,index,true,config.review,{...scenario.values,authorizationRequired:'no',branchFocus:{[conf+'/no-create-gate']:'yes'}});
+ assert.ok(active(alt2,conf+'/exception-end')&&!active(alt2,conf+'/no-op3')&&!active(alt2,'checker'));
+ assert.equal(alt2.nodes.find(n=>n.path===conf+'/no-approval-gate').branchSelection,'no');
+ console.log('PASS '+scenario.id);
 }
+console.log('PASS multi-route flows; stable nodes, distinct exits, independent gate choices');

@@ -49,7 +49,7 @@ registerData("nodes/checker", {
   },
   "checkerApprove": {
     "title": "提交核決決定",
-    "desc": "共用 v187 BFF 核決編排：識別 Approve、Send Back、Reject，再依相應條件安排服務。本圖呈現選定情境，不是即時執行。",
+    "desc": "Checker 提交核決決定。先選擇 BFF URI 6039 或 6097（互斥入口），再依各自 OP2 Mapping 進入不同 Service BPM。",
     "children": [],
     "relation": "data",
     "related": [
@@ -58,7 +58,10 @@ registerData("nodes/checker", {
       "approveFinal",
       "approvePartial",
       "sendBackRoute",
-      "rejectRoute"
+      "rejectRoute",
+      "v2EntryAtlas",
+      "authBpm6039",
+      "authBpm6097"
     ]
   },
   "approvePrepare": {
@@ -104,7 +107,8 @@ registerData("nodes/checker", {
       "approveStageCalc",
       "approvePathCalc",
       "approveOverall",
-      "approveBarResponse"
+      "approveBarResponse",
+      "v2Engine"
     ]
   },
   "approveCheckFetch": {
@@ -161,14 +165,18 @@ registerData("nodes/checker", {
     "desc": "BFF 透過交易執行委派選擇核准業務服務。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "authOpDispatch"
+    ]
   },
   "approveOp10": {
     "title": "取出核准服務結果",
     "desc": "v187 編排在 OP3 之後安排 OP10，提取核准服務結果。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "authOpDispatch"
+    ]
   },
   "approveSave": {
     "title": "保存流程業務屬性",

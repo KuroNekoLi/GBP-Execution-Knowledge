@@ -3,7 +3,7 @@ registerData("evidence/references", {
     "tech": "BFF Confirm v186",
     "inp": "summary",
     "out": "需授權成功分支",
-    "note": "正常需授權的 Confirm v186 摘要：AUTH001 → EJ020 → OPType 6 → AUTH002 → BPM008；後兩者可定位主圖及後續導航，不重複建立節點。",
+    "note": "選定需授權且 sendBackAction=yes 的 Confirm v186 摘要：AUTH001 → EJ020 → OPType 6 → AUTH002 → BPM008；後兩者可定位主圖及後續導航，不重複建立節點。",
     "source": "v7 P10；既有 Confirm v186 靜態證據；CodePilot GBP KB15 §23 · Maker Confirm v186",
     "extra": "",
     "kind": "既有靜態研究",

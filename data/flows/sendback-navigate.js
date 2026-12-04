@@ -1,6 +1,6 @@
 registerData("flows/sendback-navigate", {
   "title": "將工作交還 Maker",
-  "summary": "process_bar_018 及 User BPM v146 正常成功路徑；條件式 Claim 及 Task Complete，之後依 BPMN 選新工作。非逐筆 HTTP Trace。",
+  "summary": "多路徑靜態投影：選擇只改變高亮；不同 End 與條件分別保留。詳見來源。",
   "steps": [
     {
       "id": "find-task",
@@ -16,22 +16,57 @@ registerData("flows/sendback-navigate", {
     },
     {
       "id": "destination",
-      "node": "sendBackDestination",
-      "decision": "menuInitiation"
+      "node": "sendBackDestination"
     },
     {
       "id": "capture",
-      "node": "sendBackCapture",
-      "when": {
-        "menuInitiation": "yes"
-      }
+      "node": "sendBackCapture"
     },
     {
       "id": "initiate",
-      "node": "sendBackInitiate",
-      "when": {
-        "menuInitiation": "no"
-      }
+      "node": "sendBackInitiate"
     }
-  ]
+  ],
+  "routes": {
+    "entry": "find-task",
+    "edges": [
+      [
+        "find-task",
+        "variables"
+      ],
+      [
+        "variables",
+        "complete"
+      ],
+      [
+        "complete",
+        "destination"
+      ],
+      [
+        "destination",
+        "capture",
+        "yes"
+      ],
+      [
+        "destination",
+        "initiate",
+        "no"
+      ]
+    ],
+    "gates": {
+      "destination": {
+        "key": "menuInitiation",
+        "default": "yes",
+        "values": [
+          "yes",
+          "no"
+        ],
+        "axis": "menuInitiation"
+      }
+    },
+    "returns": [
+      "capture",
+      "initiate"
+    ]
+  }
 });

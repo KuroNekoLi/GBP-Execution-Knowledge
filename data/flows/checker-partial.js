@@ -4,7 +4,12 @@ registerData("flows/checker-partial", {
   "steps": [
     {
       "id": "bar-authorize",
-      "node": "authorizePartial"
+      "node": "authorizePartial",
+      "code": "BOA_AUTH_008_1 · BAR Stack 3"
+    },
+    {
+      "id": "sendback-gate",
+      "node": "authSendBackGate"
     },
     {
       "id": "followup",
@@ -13,6 +18,10 @@ registerData("flows/checker-partial", {
     {
       "id": "notify",
       "node": "notifyCommon"
+    },
+    {
+      "id": "end",
+      "node": "authEnd"
     }
   ]
 });

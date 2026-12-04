@@ -72,3 +72,7 @@
 | BOA_AUTH_010 回傳 approvalCompleted=yes | 表示核決要求已滿足。User Task 的推進需另找 Navigate 或 Complete。 |
 | 最終核准後有 BOA_BPM_009 Save | 依 KB15 §20 標保存表單及條件式 EJ 更新。核決佇列、EJ 與 User Task 各自追蹤。 |
 | Stack 3 可更新 EJ | 記錄狀態檢查與 REST skipBpm 的界線。即使 EJ 顯示完成，也需查 User Task 的獨立證據。 |
+
+## V2：系統責任與執行位置分離
+
+可選的 evidence.system 只在證據支持時顯式指定系統責任；其詞彙由 notation.systems 驗證。沒有顯式指定時由既有 execution.layer 投影：business 對應前端／業務視角、bff/bar 對應各自系統、call/response 為雙色邊界。未分類的研究節點保持中性。system 不取代 execution.layer、不自動新增效果或執行箭頭。詳見 [V2 架構及語意色彩維護](architecture-v2.md)。

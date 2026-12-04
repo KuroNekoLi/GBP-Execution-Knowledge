@@ -1,49 +1,115 @@
 registerData("flows/checker-final", {
   "code": "approvalCompleted=yes",
   "title": "最終核准後續",
-  "summary": "v187 最終核准：AUTH003 的 exceptionRaised 決定通知或例外後續；待查僅停止展示。",
+  "summary": "多路徑靜態投影：選擇只改變高亮；不同 End 與條件分別保留。詳見來源。",
   "steps": [
     {
       "id": "op3",
-      "node": "approveOp3"
+      "node": "approveOp3",
+      "code": "OP3 · 6039 / TXN_CODE / OP3"
     },
     {
       "id": "op10",
-      "node": "approveOp10"
+      "node": "approveOp10",
+      "code": "OP10 · 6039 / TXN_CODE / OP10"
     },
     {
       "id": "save",
-      "node": "approveSave"
+      "node": "approveSave",
+      "code": "BOA_BPM_009 · Action 6101 → process_bar_020"
     },
     {
       "id": "bar-authorize",
-      "node": "approveBar"
+      "node": "approveBar",
+      "code": "BOA_AUTH_008_2 · BAR Stack 3"
+    },
+    {
+      "id": "auth003",
+      "node": "approveException"
     },
     {
       "id": "exceptions",
-      "node": "approveException",
-      "decision": "exceptionRaised"
+      "node": "authExceptionGate"
     },
     {
       "id": "notify",
-      "node": "approveNotify",
-      "when": {
-        "exceptionRaised": "no"
-      }
+      "node": "approveNotify"
     },
     {
       "id": "exception-auth",
-      "node": "approveExceptionAuth",
-      "when": {
-        "exceptionRaised": "yes"
-      }
+      "node": "approveExceptionAuth"
     },
     {
       "id": "exception-ej",
-      "node": "approveExceptionEJ",
-      "when": {
-        "exceptionRaised": "yes"
-      }
+      "node": "approveExceptionEJ"
+    },
+    {
+      "id": "end-no",
+      "node": "authEnd"
+    },
+    {
+      "id": "end-yes",
+      "node": "authEnd"
     }
-  ]
+  ],
+  "routes": {
+    "entry": "op3",
+    "edges": [
+      [
+        "op3",
+        "op10"
+      ],
+      [
+        "op10",
+        "save"
+      ],
+      [
+        "save",
+        "bar-authorize"
+      ],
+      [
+        "bar-authorize",
+        "auth003"
+      ],
+      [
+        "auth003",
+        "exceptions"
+      ],
+      [
+        "exceptions",
+        "notify",
+        "no"
+      ],
+      [
+        "exceptions",
+        "exception-auth",
+        "yes"
+      ],
+      [
+        "notify",
+        "end-no"
+      ],
+      [
+        "exception-auth",
+        "exception-ej"
+      ],
+      [
+        "exception-ej",
+        "end-yes"
+      ]
+    ],
+    "gates": {
+      "exceptions": {
+        "key": "exceptionRaised",
+        "default": "no",
+        "values": [
+          "yes",
+          "no",
+          "unknown"
+        ],
+        "axis": "exceptionRaised"
+      }
+    },
+    "returns": []
+  }
 });

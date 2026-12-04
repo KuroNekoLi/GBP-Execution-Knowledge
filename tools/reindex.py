@@ -5,7 +5,7 @@ import re
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
-STEP_FIELDS = {"id", "node", "detail", "title", "code", "when", "decision", "handoff", "revisit"}
+STEP_FIELDS = {"id", "node", "detail", "title", "code", "when", "decision", "handoff", "revisit", "branch"}
 
 
 def read(name):
@@ -109,10 +109,13 @@ for group in sorted(node_groups):
             columns = example.get("columns", [])
             if not columns or any(len(row) != len(columns) for row in example.get("rows", [])):
                 raise ValueError(f"{node_id}: invalid example table: {example.get('title')}")
+        if "system" in record and record["system"] not in notation["systems"]:
+            raise ValueError(f"{node_id}: unknown system ownership")
         nodes[node_id] = node
         catalog[node_id] = {
             "group": group, "title": node["title"], "tech": evidence[node_id]["tech"],
-            **execution_summary(evidence[node_id], node_id)
+            **execution_summary(evidence[node_id], node_id),
+            **({"system": record["system"]} if "system" in record else {})
         }
 
 
@@ -164,6 +167,47 @@ for flow_id, flow in flows.items():
             raise ValueError(f"Missing title: {flow_id}/{key}")
         if "detail" in step and step["detail"] not in flows:
             raise ValueError(f"Missing child flow: {step['detail']}")
+    routes = flow.get("routes")
+    if routes:
+        if set(routes) != {"entry","edges","gates","returns"} or routes["entry"] not in keys:
+            raise ValueError(f"Invalid routes: {flow_id}")
+        edges, gates = routes["edges"], routes["gates"]
+        if any(k not in keys or not isinstance(g.get("values"),list) or g["default"] not in g["values"] for k,g in gates.items()):
+            raise ValueError(f"Invalid gate: {flow_id}")
+        if any(len(edge) not in (2,3) or edge[0] not in keys or edge[1] not in keys or edge[0]==edge[1] for edge in edges):
+            raise ValueError(f"Invalid route edge: {flow_id}")
+        for a,b,*value in edges:
+            if a in gates and (len(value)!=1 or value[0] not in gates[a]["values"]) or a not in gates and value:
+                raise ValueError(f"Invalid condition: {flow_id}/{a}")
+        if any(step.get("when") or step.get("branch") for step in flow["steps"]):
+            raise ValueError(f"Routes cannot filter branches: {flow_id}")
+        if any(k not in keys or any(e[0]==k for e in edges) for k in routes["returns"]):
+            raise ValueError(f"Return must be terminal: {flow_id}")
+        reached, active = set(), set()
+        def walk_route(k):
+            if k in active: raise ValueError(f"Route cycle: {flow_id}/{k}")
+            if k in reached: return
+            active.add(k)
+            for e in edges:
+                if e[0]==k: walk_route(e[1])
+            active.remove(k)
+            reached.add(k)
+        walk_route(routes["entry"])
+        if reached != keys: raise ValueError(f"Unreachable route: {flow_id} {keys-reached}")
+    fork = flow.get("fork")
+    if fork:
+        ids = [step["id"] for step in flow["steps"]]
+        if set(fork) != {"gateway", "join", "key", "values"} or fork["gateway"] not in ids or fork["join"] not in ids or fork["values"] != ["yes", "no"]:
+            raise ValueError(f"Invalid fork: {flow_id}")
+        g, j = ids.index(fork["gateway"]), ids.index(fork["join"])
+        if g >= j or any(step.get("branch") not in fork["values"] for step in flow["steps"][g+1:j]) or any("branch" in step for step in flow["steps"][:g+1]+flow["steps"][j:]):
+            raise ValueError(f"Invalid fork range: {flow_id}")
+        for scenario in scenarios:
+            for value in fork["values"]:
+                if not any(step.get("branch") == value and included(step, scenario) for step in flow["steps"][g+1:j]):
+                    raise ValueError(f"Empty branch: {flow_id}/{value}")
+    elif any("branch" in step for step in flow["steps"]):
+        raise ValueError(f"Branch outside fork: {flow_id}")
     for node_id in flow.get("context", []):
         check_node(node_id)
 

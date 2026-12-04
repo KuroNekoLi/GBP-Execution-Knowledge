@@ -11,6 +11,14 @@
 | 要記錄參數改道、退回、重試或逐項重複 | [條件分支與退回](docs/routing.md) | 誰讀取哪個參數，在哪裡重新進入或停止？ |
 | 第一次接手、上下文不足、驗收失敗或需要交接 | [最小閱讀順序、驗收與交接範本](docs/knowledge-maintenance.md) | 下一位能從檔案、穩定 ID 與證據重現結果嗎？ |
 
+## V3 漸進閱讀層
+
+先讀 [V3 閱讀層與分支維護](docs/layered-v3.md)。精簡視角是既有流程證據的教學投影，不是第二套執行引擎。
+
+## V2 跨系統架構
+
+新增元件責任、系統色彩或 API 版本時，先讀 [V2 架構及語意色彩維護](docs/architecture-v2.md)。架構總覽與研究入口不是第二條執行主線，不得以責任關係推定執行順序。
+
 ## 先讀要改的範圍
 
 1. 讀 `data/graph-root.js`，確認畫布的母流程。
@@ -23,7 +31,7 @@
 
 ## 參數改道、退回與重複執行
 
-遇到 Approve／Reject／SendBack、依參數跳步、回到 Maker、例外出口或逐項重複，先讀 [條件分支、退回與重複執行](docs/routing.md)。依其中的操作順序記錄「誰判斷、讀哪個值、到哪一步、如何接續」，並核對適用版本。已建模的互斥路徑使用 Phase 03 的 scenario/when 投影；其他替代路徑留研究說明。
+遇到 Approve／Reject／SendBack、依參數跳步、回到 Maker、例外出口或逐項重複，先讀 [條件分支、退回與重複執行](docs/routing.md)。依其中的操作順序記錄「誰判斷、讀哪個值、到哪一步、如何接續」，並核對適用版本。已建模的互斥路徑使用 scenario/when 投影；Initialize、Confirm、Authorize 的 Gateway 已採 routes DAG 模型，所有已建模分支保留、選擇只淡化。新增分支依 docs/gateway-v4.md 驗證原始 Sequence Flow、每個判斷時點及獨立出口；未建模替代路徑留研究說明。
 
 ## 單一畫布與展開規則
 
@@ -41,7 +49,7 @@
 3. 將 `data/graph-root.js` 的 `root` 改成新母流程 ID。保留原流程檔與研究 ID，讓索引重算新的定位路徑。
 4. 執行 `python3 tools/reindex.py`。確認展開舊流程時，最後一個可見的子步驟接回新母流程在它後面的步驟。
 
-目前根流程是 `maker-checker`，其 `maker-submit` 指向 `confirm`，`maker-create` 指向 `maker-create`，`checker` 指向 `checker`（查找、檢視、認領），`authorize` 指向 `checker-approve`。根設定的 `review` 是獨立研究檢視入口，無執行箭頭。`confirm` 內的 `boa-auth-002` 繼續引用 `boa-auth-002`。若之後增加更上層流程，可依同樣方式包住 `maker-checker`。一份子流程可被多個步驟引用，搜尋會使用第一個可到達的位置。
+目前根流程是 `maker-checker`，其 `maker-submit` 指向 `confirm-entry`，`maker-create` 指向 `initialize-entry`，`checker` 指向 `checker`（查找、檢視、認領），`authorize` 指向 `authorize-entry`；各入口依 scenario 互斥選定 API、Mapping、BPM 子流程。根設定的 `review` 是獨立研究檢視入口，無執行箭頭。`confirm` 內的 `boa-auth-002` 繼續引用 `boa-auth-002`。若之後增加更上層流程，可依同樣方式包住 `maker-checker`。一份子流程可被多個步驟引用，搜尋會使用第一個可到達的位置。
 
 ## 新增子步驟及證據
 

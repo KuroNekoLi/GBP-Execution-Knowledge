@@ -1,10 +1,36 @@
-# GBP 執行流程知識庫
+# GBP 執行流程知識庫 · V3
 
 在瀏覽器開啟這個資料夾的 `index.html`，保留所有檔案的相對位置。網頁沒有外部資源。如果瀏覽器限制開啟本機檔案，在此資料夾執行 `python3 -m http.server 8765 --bind 127.0.0.1`，再開啟本機 HTTP 服務（127.0.0.1:8765）。
 
+## Gateway 多路徑技術畫布
+
+Initialize、Confirm、Authorize 的已建模 Gateway 同時保留所有替代路徑；選擇只改變高亮，支持多路分流、匯流、獨立 End 與各位置的條件。見 [Gateway 多路徑維護](docs/gateway-v4.md)。
+
+## V3 · Layered Execution Explorer
+
+預設為單一可拖曳技術畫布，收合的 Initialize／Confirm／Authorize 卡呈現跨系統摘要與結果；展開可追查六支 API、BPM、技術節點、研究證據與深連結。精簡視角保留為輔助入口。
+
+Confirm 的 authorizationRequired=yes/no 兩條成功摘要並列，點選分支會高亮、淡化另一條而不移除。技術畫布亦實作同一 YES/NO 分流，在 BOA_BPM_008 匯合；根層 Checker 是僅 YES 的條件式人工後續，選 NO 時淡化，不表示 NO 執行 Checker。交易情境可選通用、533031、2009；配置取自 2026-12-03 Oracle 唯讀快照，未配置不推定 fallback。參閱 [V3 閱讀層與分支維護](docs/layered-v3.md)。
+
+## V2 · Cross-System Architecture & Visual Semantic Design
+
+首頁「架構總覽」提供 BFF、BAR、Admin／UMS、Activiti 的責任與呼叫關係、Oracle 資料界線及 URI 版本索引。六個 API（6037／100000、6038／100030、6039／6097）可直接定位主畫布；V1/V2 完整 BPMN 證據另可查閱，100030 為 OP2 → SaveAndConfirmProcess → OP10 → Confirm。點選主題可開啟原有研究面板。
+
+「全部系統」下拉可聚焦 BFF、BAR 等系統；其他卡片淡化但不消失，執行順序、分支及箭頭不變。色彩只標識系統責任，不表示核決成功、失敗或交易完成。設計與證據規則見 [V2 架構及語意色彩維護](docs/architecture-v2.md)。
+
+## Initialize／Confirm：API → Mapping → BPM → Service Task
+
+「Maker 建立交易」可選 6037 /transaction/initialize 或 100000 /transaction/v2/initialize，兩者入口均為 OP2。選定的非金融、新建且需要確認畫面的成功路徑，以實際節點呈現；100000 另顯示 BOA_SENBACK_INIT、sendIntiated=no、opType7（實際 OP1）以及 BOA_EJ_021_v2。原始完整 V1/V2 節點、分支另在研究資料。BFF End 後的 Maker 表單與 Summary 是後續人工作業，不屬於 BFF BPMN。
+
+「Maker 交易送審」可選 6038 /transaction/confirm 或 100030 /orch_api/transaction/save-confirm，兩者 HTTP 入口均為 OP2。Oracle 重查：100030 OP2 先載入 SaveAndConfirmProcess v108，BOA_BPM_009 Save 後由 boa_txn_confirm 呼叫 BusinessProcessor OP10，才載入 BOA_UTLC_SRVC_PRCSS_002 v186。內層可展開選定條件路徑；100030 的 28 筆 Mapping 無 OP6/OP8，因此不提供已配置的 OP6 成功情境，完整共用 BPMN 分支另見研究。6038 保留 OP1/OP6 切換；選定的需核決路徑仍為靜態教學示例，非個案 runtime trace。
+
+## Authorize：API → Mapping → BPM → Service Task
+
+在「Checker 執行核決」卡片直接選擇 6039 或 6097。畫布會展開該版本的 HTTP API、OP2 Mapping 及完整 BPM ID，再進入選定 BPM 的 Service Task 與 Gateway。兩條 API 是互斥入口；V1 保留 BAR 深入子流程，V2 依保存模型呈現實際服務及條件（不套用 V1 Navigate Binding）。選擇 6039 → 最終核准後續可見 OP3 → OP10 → BPM009 → AUTH008_2；6097 的同分支為 OP3 → AUTH008_2。Rekey、Approve／Reject／Send Back、完成判斷與業務例外均可在對應節點選擇。BFF End 不等於 User BPM End。原有 #at=authorize/... 深層連結自動轉為 6039 的 BPM 子流程。
+
 ## 瀏覽流程
 
-首頁是 Maker／Checker 交易生命週期的單一流程圖。Phase 01：四個執行階段（Maker 建立、送審、Checker 接手、執行核決）與一個無執行箭頭的結果檢視入口。點「Maker 交易送審」可展開 Confirm v186，再深入 `BOA_AUTH_002` 和 `AUTHWF2010`。點「Checker 接手交易」可追到查找、檢視與認領；點「Checker 執行核決」可追到提交核決決定。核決展開後，可使用判斷卡片內的情境控制切換歷史 v187 的 Approve yes/no/待查、Send Back、Reject 正常路徑。實線是目前展開的執行順序。虛線保留父層的主線摘要。
+技術畫布是 Maker／Checker 交易生命週期的單一流程圖。Phase 01：四個執行階段（Maker 建立、送審、Checker 接手、執行核決）與一個無執行箭頭的結果檢視入口。點「Maker 交易送審」可展開 Confirm v186，再深入 `BOA_AUTH_002` 和 `AUTHWF2010`。點「Checker 接手交易」可追到查找、檢視與認領；點「Checker 執行核決」可追到提交核決決定。核決展開後，可使用判斷卡片內的情境控制切換歷史 v187 的 Approve yes/no/待查、Send Back、Reject 正常路徑。實線是目前展開的執行順序。虛線保留父層的主線摘要。
 
 卡片上方標示業務操作、BFF 編排、BAR 內部或跨層方向；下方可看到「更新 EJ」「保存表單」「推進 User BPM」等效果。「依條件」的成立條件可點開節點查看。點工具列的「執行標記」可切換簡潔檢視。搜尋「更新 EJ」能直接找到相關步驟。
 

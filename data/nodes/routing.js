@@ -37,14 +37,18 @@ registerData("nodes/routing", {
     "desc": "BFF 選擇退回的交易專屬業務操作。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "authOpDispatch"
+    ]
   },
   "rejectOp": {
     "title": "執行交易專屬拒絕操作",
     "desc": "BFF 選擇拒絕的交易專屬業務操作。",
     "children": [],
     "relation": "data",
-    "related": []
+    "related": [
+      "authOpDispatch"
+    ]
   },
   "authorizePartial": {
     "title": "處理本次核決結果",
