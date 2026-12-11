@@ -5,7 +5,7 @@ import re
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
-STEP_FIELDS = {"id", "node", "detail", "title", "code", "when", "decision", "handoff", "revisit", "branch"}
+STEP_FIELDS = {"id", "node", "detail", "title", "code", "when", "decision", "handoff", "revisit", "branch", "shared"}
 
 
 def read(name):
@@ -135,6 +135,15 @@ for node_id in config.get("references", []):
 if config.get("review"):
     check_node(config["review"])
 
+shared_services = config.get("sharedServices", {})
+for service_id, service in shared_services.items():
+    valid_id(service_id)
+    if not {"node", "details", "callerNodes"} <= set(service) <= {"node", "details", "callerNodes", "summary"} or not service["details"] or not service["callerNodes"]:
+        raise ValueError(f"Invalid shared service: {service_id}")
+    for node_id in [service["node"], *service["details"], *service["callerNodes"]]:
+        check_node(node_id)
+    if len(set([service["node"], *service["details"]])) != 1 + len(service["details"]):
+        raise ValueError(f"Duplicate shared service definition card: {service_id}")
 flows = {path.stem: read(f"flows/{path.stem}") for path in sorted((DATA / "flows").glob("*.js"))}
 for flow_id, flow in flows.items():
     valid_id(flow_id)
@@ -165,6 +174,10 @@ for flow_id, flow in flows.items():
             check_node(step["node"])
         elif not step.get("title"):
             raise ValueError(f"Missing title: {flow_id}/{key}")
+        if "shared" in step:
+            service = shared_services.get(step["shared"])
+            if not service or step.get("node") not in service["callerNodes"] or step.get("decision"):
+                raise ValueError(f"Invalid shared service call site: {flow_id}/{key}")
         if "detail" in step and step["detail"] not in flows:
             raise ValueError(f"Missing child flow: {step['detail']}")
     routes = flow.get("routes")
@@ -242,7 +255,8 @@ def visit(flow_id, parent, ancestors, scenario):
         item = by_path.setdefault(key, {
             "title": step.get("title") or meta["title"],
             "tech": step.get("code") or meta.get("tech", ""),
-            "path": path, "node": node_id, "scenarios": []
+            "path": path, "node": node_id, "scenarios": [],
+            **({"shared": step["shared"]} if "shared" in step else {})
         })
         if "revisit" in step:
             target = by_path.get((step["revisit"],))

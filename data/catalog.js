@@ -2658,6 +2658,132 @@ registerData("catalog", {
       "resubmit"
     ]
   },
+  "sharedAuth001": {
+    "group": "shared-services",
+    "title": "BOA_AUTH_001",
+    "tech": "BOA_AUTH_001",
+    "system": "bff"
+  },
+  "sharedAuth001Route": {
+    "group": "shared-services",
+    "title": "BAR · 核決需求 REST 路由",
+    "tech": "/authorization/required · Action 6126",
+    "system": "bar"
+  },
+  "sharedAuth001Process": {
+    "group": "shared-services",
+    "title": "BAR · 核決需求 Business Process",
+    "tech": "process_bar_023",
+    "system": "bar"
+  },
+  "sharedAuth001Policy": {
+    "group": "shared-services",
+    "title": "核決規則 · 本機或 Admin 路徑",
+    "tech": "CB_AU_001 · UmsService",
+    "system": "shared"
+  },
+  "sharedAuth002Route": {
+    "group": "shared-services",
+    "title": "共用 AUTH002 · REST Binding",
+    "tech": "POST /authorization/insertIntoAuthQueue · 6122",
+    "system": "bar"
+  },
+  "sharedAuth002Process": {
+    "group": "shared-services",
+    "title": "共用 AUTH002 · BAR Process",
+    "tech": "process_BAR_011",
+    "system": "bar"
+  },
+  "sharedAuth002": {
+    "group": "shared-services",
+    "title": "BOA_AUTH_002",
+    "tech": "BOA_AUTH_002",
+    "system": "bff"
+  },
+  "sharedEj001Request": {
+    "group": "shared-services",
+    "title": "共用 EJ001 · Request Transformer",
+    "tech": "FetchTransactionFromEjRqTransformer",
+    "system": "bff"
+  },
+  "sharedEj001Route": {
+    "group": "shared-services",
+    "title": "共用 EJ001 · EJ 查詢路由",
+    "tech": "POST /ej/detail/view · 6115 → EJ7000",
+    "system": "bar"
+  },
+  "sharedEj001Response": {
+    "group": "shared-services",
+    "title": "共用 EJ001 · Response Transformer",
+    "tech": "FetchTransactionFromEjRsTransformer",
+    "system": "bff"
+  },
+  "sharedEj001": {
+    "group": "shared-services",
+    "title": "BOA_EJ_001",
+    "tech": "BOA_EJ_001",
+    "system": "bff"
+  },
+  "sharedEj006Java": {
+    "group": "shared-services",
+    "title": "共用 EJ006 · 本機 Java Binding",
+    "tech": "prepareTransactionDetailModel.prepare",
+    "system": "bff"
+  },
+  "sharedEj006": {
+    "group": "shared-services",
+    "title": "BOA_EJ_006",
+    "tech": "BOA_EJ_006",
+    "system": "bff"
+  },
+  "sharedBpm008Route": {
+    "group": "shared-services",
+    "title": "共用 Navigate · BAR Routing",
+    "tech": "/bpm/process/navigate · 6099 → process_bar_018",
+    "system": "bar"
+  },
+  "sharedBpm008Tasks": {
+    "group": "shared-services",
+    "title": "共用 Navigate · Task 與變數",
+    "tech": "WFMSRV0023 → FetchTransactionDetails → CB_AU_001 → WFMSRV0027",
+    "system": "bar"
+  },
+  "sharedBpm008Complete": {
+    "group": "shared-services",
+    "title": "共用 Navigate · 推進工作",
+    "tech": "WFMSRV0022 → UpdateTransactionDetails",
+    "system": "bar"
+  },
+  "sharedBpm008": {
+    "group": "shared-services",
+    "title": "BOA_BPM_008",
+    "tech": "BOA_BPM_008",
+    "system": "bff"
+  },
+  "sharedBpm009Route": {
+    "group": "shared-services",
+    "title": "共用 Save · BAR Routing",
+    "tech": "/bpm/process/save · 6101 → process_bar_020",
+    "system": "bar"
+  },
+  "sharedBpm009Form": {
+    "group": "shared-services",
+    "title": "共用 Save · 保存表單",
+    "tech": "WFMSRV0023 → BA_BPM_007 → BA_BPM_008 → BA_BPM_009 → BA_BPM_011",
+    "system": "bar"
+  },
+  "sharedBpm009EJ": {
+    "group": "shared-services",
+    "title": "共用 Save · 更新 EJ",
+    "tech": "FetchTransactionDetails → UpdateTransactionDetails",
+    "system": "bar"
+  },
+  "sharedBpm009": {
+    "group": "shared-services",
+    "title": "BOA_BPM_009",
+    "tech": "BOA_BPM_009",
+    "system": "bff"
+  },
   "authwf": {
     "group": "workflow",
     "title": "執行真正的 Queue Creation",

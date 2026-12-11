@@ -5,12 +5,14 @@ registerData("flows/checker-approve", {
   "steps": [
     {
       "id": "prepare",
-      "node": "approvePrepare"
+      "node": "approvePrepare",
+      "shared": "boa-ej-006"
     },
     {
       "id": "fetch",
       "node": "approveFetch",
-      "code": "BOA_EJ_001 · Action 6115 → EJ7000"
+      "code": "BOA_EJ_001 · Action 6115 → EJ7000",
+      "shared": "boa-ej-001"
     },
     {
       "id": "rekey",

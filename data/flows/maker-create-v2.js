@@ -4,7 +4,8 @@ registerData("flows/maker-create-v2", {
   "steps": [
     {
       "id": "prepare",
-      "node": "initPrepare"
+      "node": "initPrepare",
+      "shared": "boa-ej-006"
     },
     {
       "id": "type",
@@ -18,7 +19,8 @@ registerData("flows/maker-create-v2", {
     },
     {
       "id": "need",
-      "node": "initNeed"
+      "node": "initNeed",
+      "shared": "boa-auth-001"
     },
     {
       "id": "menu",
@@ -77,7 +79,8 @@ registerData("flows/maker-create-v2", {
     },
     {
       "id": "navigate-existing",
-      "node": "initNavigate"
+      "node": "initNavigate",
+      "shared": "boa-bpm-008"
     },
     {
       "id": "navigate-end",
@@ -157,15 +160,18 @@ registerData("flows/maker-create-v2", {
       "id": "boa-auth-002",
       "node": "bff",
       "code": "BOA_AUTH_002 · Action 6122 → process_BAR_011",
-      "detail": "boa-auth-002"
+      "detail": "boa-auth-002",
+      "shared": "boa-auth-002"
     },
     {
       "id": "notify-list",
-      "node": "confirmNotifyList"
+      "node": "confirmNotifyList",
+      "title": "Initialize · 取得待通知核決人"
     },
     {
       "id": "notify",
-      "node": "confirmNotify"
+      "node": "confirmNotify",
+      "title": "Initialize · 通知核決人"
     },
     {
       "id": "queue-end",

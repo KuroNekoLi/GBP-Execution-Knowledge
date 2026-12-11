@@ -10,11 +10,13 @@ registerData("flows/checker-approve-v2", {
   "steps": [
     {
       "id": "prepare",
-      "node": "authV2Prepare"
+      "node": "authV2Prepare",
+      "shared": "boa-ej-006"
     },
     {
       "id": "fetch",
-      "node": "authV2Fetch"
+      "node": "authV2Fetch",
+      "shared": "boa-ej-001"
     },
     {
       "id": "rekey",

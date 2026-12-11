@@ -8,7 +8,8 @@ registerData("flows/save-confirm-wrapper", {
   "steps": [
     {
       "id": "save",
-      "node": "saveConfirmSave"
+      "node": "saveConfirmSave",
+      "shared": "boa-bpm-009"
     },
     {
       "id": "op10",

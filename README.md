@@ -89,3 +89,5 @@ Confirm 的 authorizationRequired=yes/no 兩條成功摘要並列，點選分支
 正式版包含 20 個流程、85 個流程位置、123 個研究紀錄及 8 個選定核決情境。完整驗收與限制見 [版本驗收報告](docs/release-acceptance.md)。
 
 重建索引後執行 `node tools/test-routing.js` 與 `node tools/test-browser.js`。瀏覽器測試需 Node.js 22+（內建 WebSocket／fetch）及 Chrome；預設使用 macOS Google Chrome for Testing，可用 `CHROME_BIN` 指定其他 Chrome 執行檔。
+
+共用服務節點：AUTH001／002、EJ001／006、BPM008／009 每個服務只繪製一張卡；原始入線與出線直接接到共用卡，執行 occurrence 獨立保留。詳見 [共用服務節點](docs/shared-services.md)。

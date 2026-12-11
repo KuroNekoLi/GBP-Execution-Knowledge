@@ -16,7 +16,8 @@ registerData("flows/checker-final", {
     {
       "id": "save",
       "node": "approveSave",
-      "code": "BOA_BPM_009 · Action 6101 → process_bar_020"
+      "code": "BOA_BPM_009 · Action 6101 → process_bar_020",
+      "shared": "boa-bpm-009"
     },
     {
       "id": "bar-authorize",

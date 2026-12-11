@@ -4,11 +4,13 @@ registerData("flows/confirm", {
   "steps": [
     {
       "id": "prepare",
-      "node": "confirmPrepare"
+      "node": "confirmPrepare",
+      "shared": "boa-ej-006"
     },
     {
       "id": "fetch",
-      "node": "confirmFetch"
+      "node": "confirmFetch",
+      "shared": "boa-ej-001"
     },
     {
       "id": "rules",
@@ -38,7 +40,8 @@ registerData("flows/confirm", {
     {
       "id": "need",
       "node": "need",
-      "code": "BOA_AUTH_001 · Action 6126 → process_bar_023"
+      "code": "BOA_AUTH_001 · Action 6126 → process_bar_023",
+      "shared": "boa-auth-001"
     },
     {
       "id": "auth-gate",
@@ -80,7 +83,8 @@ registerData("flows/confirm", {
       "node": "bff",
       "title": "建立核決工作",
       "detail": "boa-auth-002",
-      "code": "BOA_AUTH_002 · Action 6122 → process_BAR_011"
+      "code": "BOA_AUTH_002 · Action 6122 → process_BAR_011",
+      "shared": "boa-auth-002"
     },
     {
       "id": "no-op1",
@@ -116,7 +120,8 @@ registerData("flows/confirm", {
       "id": "boa-bpm-008",
       "node": "navigate",
       "title": "推進 User BPM（共用匯流）",
-      "code": "BOA_BPM_008 · Action 6099 → process_bar_018"
+      "code": "BOA_BPM_008 · Action 6099 → process_bar_018",
+      "shared": "boa-bpm-008"
     },
     {
       "id": "notify-list",

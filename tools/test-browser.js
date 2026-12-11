@@ -30,15 +30,25 @@ chrome.on('error', error => {chromeError=error;});
  const ev=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
  const wait=async expression=>{for(let i=0;i<100;i++){if(await ev(expression))return;await sleep(35);}throw Error('timeout: '+expression);};
  const click=async selector=>ev('document.querySelector('+JSON.stringify(selector)+').click()');
- const sel=p=>'[data-path="'+p+'"]';
+ const sel=p=>':is([data-path="'+p+'"],[data-occurrences~="'+p+'"])';
  const exists=p=>'!!document.querySelector('+JSON.stringify(sel(p))+')';
- const muted=p=>exists(p)+"&&document.querySelector("+JSON.stringify(sel(p))+").classList.contains('branch-muted')";
- const selected=p=>'!!document.querySelector('+JSON.stringify(sel(p)+'.selected')+')';
- const expand=async(p,child)=>{if(!await ev(exists(child)))await click(sel(p)+' .node-action');await wait(exists(child));};
+ const muted=p=>"(()=>{const n=document.querySelector("+JSON.stringify(sel(p))+");return !!n&&(n.dataset.occurrences?(n.dataset.inactiveOccurrences||'').split(' ').includes("+JSON.stringify(p)+"):n.classList.contains('branch-muted'))})()";
+ const selected=p=>'!!document.querySelector('+JSON.stringify(sel(p)+'.selected[data-selected-occurrence="'+p+'"]')+')';
+ const expand=async(p,child)=>{if(!await ev(exists(child))){const shared=await ev('!!document.querySelector('+JSON.stringify(sel(p)+'.shared-definition')+')');if(shared){await hash('at='+p);await wait(selected(p));const open=await ev('document.querySelector('+JSON.stringify(sel(p)+' .node-action')+").getAttribute('aria-expanded')");if(open==='true'){await hash('at='+child);}else await click(sel(p)+' .node-action');}else await click(sel(p)+' .node-action');}await wait(exists(child));};
  const choose=async(p,id)=>ev("(()=>{const el=[...document.querySelectorAll("+JSON.stringify(sel(p)+" [data-scenario]")+")].find(b=>b.dataset.scenario.split('--')[0]==="+JSON.stringify(id)+");if(!el)throw Error('missing scenario '+ "+JSON.stringify(id)+");el.click()})()");
  const gate=async(p,v)=>click(sel(p)+' [data-branch-choice="'+v+'"]');
  const chooseLabel=async(p,label)=>ev("(()=>{const el=[...document.querySelectorAll("+JSON.stringify(sel(p)+" [data-scenario]")+")].find(b=>b.textContent.includes("+JSON.stringify(label)+"));if(!el)throw Error('missing option');el.click()})()");
- const hash=async h=>{await ev('location.hash='+JSON.stringify(h));};
+ // Await the same-document navigation before checking its rendered result.
+ const hash=async h=>{
+   for(let attempt=0;attempt<3;attempt++){
+     await ev('location.hash='+JSON.stringify(h));
+     for(let i=0;i<15;i++){
+       await sleep(20);
+       if(await ev("decodeURIComponent(location.hash.slice(1))==="+JSON.stringify(h)))return;
+     }
+   }
+   throw Error('browser did not navigate to #'+h);
+ };
  const search=async q=>{await click('#search-toggle');await ev('document.querySelector("#search").value='+JSON.stringify(q)+';document.querySelector("#search").dispatchEvent(new Event("input"))');};
  const fileUrl=pathToFileURL(path.join(root,'index.html')).href;
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
@@ -91,7 +101,8 @@ chrome.on('error', error => {chromeError=error;});
    const geometryScenarios=config.scenarios.filter(s=>!s.id.includes('--') || s.id.startsWith('approve-yes--'));
    for(const scenario of geometryScenarios)for(const marked of [true,false]){
      const opened=new Set(fi.steps.filter(s=>s.scenarios.includes(scenario.id)).map(s=>s.path.join('/')));
-     const g=GraphLayout.compute(config.root,opened,flows,index,marked,config.review,scenario.values);
+     for(const id of Object.keys(config.sharedServices))opened.add('@shared/'+id);
+     const g=GraphLayout.compute(config.root,opened,flows,index,marked,config.review,scenario.values,null,config.sharedServices);
      View.draw(g,index,svg,list,null,new Map(),notation,marked,key=>{
        const values=[...new Set(config.scenarios.filter(s=>key==='authorizerAction'||s.values.authorizerAction===scenario.values.authorizerAction).map(s=>s.values[key]).filter(v=>v&&v!=='n/a'))];
        const labels={'6037':'6037 · /transaction/initialize','100000':'100000 · /transaction/v2/initialize','6038':'6038 · /transaction/confirm','100030':'100030 · /orch_api/transaction/save-confirm','6039':'6039 · /transaction/authorize','6097':'6097 · /transaction/v2/authorize',put:'yes · OP6',create:'no · OP1',approve:'Approve',sendBack:'Send Back',reject:'Reject',yes:'yes · 已滿足',no:'no · 未滿足',unknown:'待查'};
@@ -100,6 +111,7 @@ chrome.on('error', error => {chromeError=error;});
      for(const n of g.nodes){
        const a=n.element.getBoundingClientRect(),b=n.element.querySelector('.card-content').getBoundingClientRect();
        if(b.top<a.top-1||b.bottom>a.bottom+1||b.left<a.left-1||b.right>a.right+1)throw Error('card content outside '+n.path);
+       const sourceLinks=n.element.querySelector('.shared-call-links');if(sourceLinks){const c=sourceLinks.getBoundingClientRect();if(c.top<b.bottom-1||c.bottom>a.bottom+1||c.left<a.left||c.right>a.right||[...sourceLinks.children].some(x=>x.scrollWidth>x.clientWidth+1))throw Error('shared caller buttons clipped '+n.path);}
        const controls=n.element.querySelector('.decision-options');if(controls){const c=controls.getBoundingClientRect();if(c.bottom>a.bottom+1||c.left<a.left||c.right>a.right||[...controls.children].some(b=>b.scrollWidth>b.clientWidth+1))throw Error('controls clipped '+n.path);}
      }
      for(let i=0;i<g.nodes.length;i++)for(let j=i+1;j<g.nodes.length;j++){const a=g.nodes[i],b=g.nodes[j];if(a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height)throw Error('overlap '+a.path+' '+b.path);}
@@ -128,7 +140,7 @@ chrome.on('error', error => {chromeError=error;});
  const pure=Object.entries(meta.catalog).filter(([id,m])=>!m.path);
  for(const [id,m] of pure){
    await hash(id);
-   await wait("!document.querySelector('#inspector').hidden && document.querySelector('#inspector-title').textContent==="+JSON.stringify(m.title)+" && document.querySelector('#inspection .facts')!==null");
+   try{await wait("!document.querySelector('#inspector').hidden && document.querySelector('#inspector-title').textContent==="+JSON.stringify(m.title)+" && document.querySelector('#inspection .facts')!==null");}catch(error){console.error('deep link failure',id,await ev("JSON.stringify({hash:location.hash,title:document.querySelector('#inspector-title').textContent,body:document.querySelector('#inspection').textContent.slice(0,250),hidden:document.querySelector('#inspector').hidden,status:document.querySelector('#graph-status').textContent})"));throw error;}
  }
  console.log('PASS deep links: '+meta.fi.steps.length+' graph positions, '+pure.length+' research-only records');
  await hash('at=checker/approve/completion');await wait(selected('authorize/bpm-6039/completion'));
@@ -200,7 +212,7 @@ chrome.on('error', error => {chromeError=error;});
  assert.equal(await ev(exists('maker-submit/bpm-6038')),false);
  assert.equal(await ev("document.querySelector('[data-path=\"maker-submit/api-100030\"]').textContent.includes('OP2')"),true);
  assert.equal(await ev("document.querySelector('[data-path=\"maker-submit/bpm-100030\"]').textContent.includes('SaveAndConfirmProcess')"),true);
- assert.equal(await ev("document.querySelector('[data-path=\"maker-submit/bpm-100030/save\"]').textContent.includes('BOA_BPM_009')"),true);
+ assert.equal(await ev("document.querySelector('[data-shared-definition=boa-bpm-009]').textContent.includes('BOA_BPM_009')"),true);
  await expand('maker-submit/bpm-100030/confirm-bpm','maker-submit/bpm-100030/confirm-bpm/op1');
  assert.equal(await ev(muted('maker-submit/bpm-100030/confirm-bpm/put')),true);
  assert.equal(await ev(muted('maker-submit/bpm-100030/confirm-bpm/op8')),true);
@@ -230,7 +242,7 @@ chrome.on('error', error => {chromeError=error;});
  await wait(exists('maker-submit/bpm-6038/auth-gate'));
  const fork='maker-submit/bpm-6038/auth-gate', yes='maker-submit/bpm-6038/boa-auth-002', no='maker-submit/bpm-6038/no-op3';
  await click(sel(fork)+' [data-branch-choice=no]');
- assert.equal(await ev("document.querySelector("+JSON.stringify(sel(yes))+").classList.contains('branch-muted')"),true);
+ assert.equal(await ev(muted(yes)),true);
  assert.equal(await ev("document.querySelector("+JSON.stringify(sel(no))+").classList.contains('branch-muted')"),false);
  assert.equal(await ev("document.querySelector('[data-path=checker]').classList.contains('branch-muted')"),true);
  await expand(yes,yes+'/fetch');
@@ -266,6 +278,104 @@ chrome.on('error', error => {chromeError=error;});
  if(process.env.GBP_V2_SCREENSHOT_DIR){await hash('at='+ab+'/completion-gate');await wait(selected(ab+'/completion-gate'));const shot=await send('Page.captureScreenshot',{format:'jpeg',quality:85});fs.writeFileSync(path.join(process.env.GBP_V2_SCREENSHOT_DIR,'approval-completed.jpg'),Buffer.from(shot.data,'base64'));}
  await gate(ab+'/final/exceptions','no');
  await click('#collapse');console.log('PASS financial, inLimit, menuInitiation, approvalCompleted, independent exceptionRaised');
+ // Shared service definition is unique even with both API flows expanded.
+ await click('#collapse');
+ await chooseLabel('maker-create','100000 ·');await wait(exists('maker-create/bpm-100000/need'));
+ // Screenshot regression: only Initialize is expanded, Confirm remains collapsed.
+ const collapsedService='@shared/boa-auth-001';
+ await wait("!!document.querySelector('.edge.shared-collapsed[data-from=maker-submit][data-to=\"@shared/boa-auth-001\"]')");
+ assert.equal(await ev("document.querySelector('[data-shared-definition=boa-auth-001]').textContent.includes('Confirm 6038')"),true);
+ const assertVertical=async()=>{
+   const route=await ev("(()=>{const p=document.querySelector('.edge[data-from=\"@shared/boa-auth-001\"][data-to=\"maker-create/bpm-100000/menu\"]');if(!p)return null;const a=p.getPointAtLength(0),b=p.getPointAtLength(p.getTotalLength());return {a:a.x,b:b.x,y:a.y,z:b.y,length:p.getTotalLength()}})()");
+   assert.ok(route&&route.a===route.b&&route.z>route.y&&Math.abs(route.length-(route.z-route.y))<1,'AUTH001 → EJ003 direct downward arrow');
+ };
+ await assertVertical();
+ await hash('at='+collapsedService);await wait(selected(collapsedService));
+ if(process.env.GBP_V2_SCREENSHOT_DIR){const shot=await send('Page.captureScreenshot',{format:'jpeg',quality:90});fs.writeFileSync(path.join(process.env.GBP_V2_SCREENSHOT_DIR,'shared-collapsed-confirm.jpg'),Buffer.from(shot.data,'base64'));}
+ await click(sel(collapsedService)+' .node-action');await wait(exists(collapsedService+'/sharedAuth001Process'));
+ await assertVertical();
+ await click(sel(collapsedService)+' .node-action');await wait("!"+exists(collapsedService+'/sharedAuth001Process'));
+ await chooseLabel('maker-submit','6038 ·');await wait(exists('maker-submit/bpm-6038/need'));
+ await assertVertical();
+ assert.equal(await ev("!!document.querySelector('.edge.shared-collapsed[data-to=\"@shared/boa-auth-001\"]')"),false);
+ console.log('PASS collapsed Confirm dependency and straight AUTH001 → EJ003 before/after expansion');
+ const sharedPath='@shared/boa-auth-001',initCall='maker-create/bpm-100000/need',confirmCall='maker-submit/bpm-6038/need';
+ assert.equal(await ev("document.querySelectorAll('[data-shared-definition=boa-auth-001]').length"),1);
+ assert.equal(await ev("document.querySelectorAll('.edge.shared-call,.shared-call-site').length"),0);
+ assert.equal(await ev("document.querySelectorAll('[data-path="+JSON.stringify(initCall)+"],[data-path="+JSON.stringify(confirmCall)+"]').length"),0);
+ assert.ok(await ev("document.querySelectorAll('.edge[data-to="+JSON.stringify(sharedPath)+"]').length>=2"));
+ assert.ok(await ev("document.querySelectorAll('.edge[data-from="+JSON.stringify(sharedPath)+"]').length>=2"));
+ await hash('at='+initCall);await wait(selected(initCall));
+ await click(sel(sharedPath)+' .node-action');await wait(exists(sharedPath+'/sharedAuth001Process'));
+ assert.equal(await ev("document.querySelectorAll('[data-shared-detail=boa-auth-001]').length"),3);
+ await click(sel(sharedPath)+' .node-evidence');
+ await wait("document.querySelector('#inspection .shared-inspector')!==null");
+ assert.equal(await ev("document.querySelectorAll('#inspection .shared-inspector li').length"),4);
+ await click('#inspection [data-path-result="'+confirmCall+'"]');await wait(selected(confirmCall));
+ await hash('at='+sharedPath+'/sharedAuth001Process');await wait(selected(sharedPath+'/sharedAuth001Process'));
+ if(process.env.GBP_V2_SCREENSHOT_DIR){fs.mkdirSync(process.env.GBP_V2_SCREENSHOT_DIR,{recursive:true});const shot=await send('Page.captureScreenshot',{format:'jpeg',quality:85});fs.writeFileSync(path.join(process.env.GBP_V2_SCREENSHOT_DIR,'shared-auth001.jpg'),Buffer.from(shot.data,'base64'));}
+ // Verify all six services as actual rendered shared nodes, with zero duplicate occurrence cards.
+ await chooseLabel('maker-submit','100030 ·');
+ await hash('at=maker-submit/bpm-100030/confirm-bpm/boa-auth-002/fetch');
+ await wait(selected('maker-submit/bpm-100030/confirm-bpm/boa-auth-002/fetch'));
+ await hash('at=maker-create/bpm-100000/boa-auth-002/fetch');
+ await wait(selected('maker-create/bpm-100000/boa-auth-002/fetch'));
+ await chooseLabel('authorize','6039 ·');
+ await hash('at=authorize/bpm-6039/final/save');
+ await wait(selected('authorize/bpm-6039/final/save'));
+ await hash('at=authorize/bpm-6039/sendback/navigate');
+ await wait(selected('authorize/bpm-6039/sendback/navigate'));
+ assert.equal(await ev("document.querySelectorAll('.shared-definition').length"),6);
+ const merged=await ev("(()=>[...document.querySelectorAll('.shared-definition')].map(n=>({id:n.dataset.sharedDefinition,path:n.dataset.path,aliases:n.dataset.occurrences.split(' '),incoming:[...document.querySelectorAll('.edge')].filter(e=>e.dataset.to===n.dataset.path).length,outgoing:[...document.querySelectorAll('.edge')].filter(e=>e.dataset.from===n.dataset.path).length})))()");
+ for(const service of merged){
+   assert.ok(service.aliases.length>=2,service.id);
+   assert.ok(service.incoming>=1&&service.outgoing>=1,service.id);
+   for(const path of service.aliases)assert.equal(await ev("!!document.querySelector('[data-path='+JSON.stringify("+JSON.stringify(path)+")+']')"),false);
+ }
+ assert.equal(await ev("document.querySelector("+JSON.stringify(sel('maker-create/bpm-100000/boa-auth-002/fetch'))+")==document.querySelector("+JSON.stringify(sel('maker-submit/bpm-100030/confirm-bpm/boa-auth-002/fetch'))+")"),true);
+ await hash('at=maker-create/bpm-100000/need');await wait(selected('maker-create/bpm-100000/need'));
+ assert.ok(await ev("document.querySelectorAll('.edge.shared-edge-focus').length>=2"));
+ if(process.env.GBP_V2_SCREENSHOT_DIR){const shot=await send('Page.captureScreenshot',{format:'jpeg',quality:90});fs.writeFileSync(path.join(process.env.GBP_V2_SCREENSHOT_DIR,'shared-canonical-node.jpg'),Buffer.from(shot.data,'base64'));}
+ console.log('PASS all six canonical service cards and shared AUTH002 child graph in the actual browser');
+ await click('#collapse');
+ assert.equal(await ev("document.querySelectorAll('.shared-definition').length"),0);
+ console.log('PASS shared AUTH001: one visual node, direct incoming/outgoing edges, distinct caller paths, expansion, canonical deep links');
+ // Each remaining service: only one caller opened, source buttons are visible,
+ // clicking the other source expands its real occurrence and replaces the summary edge.
+ await chooseLabel('maker-create','100000 ·');await chooseLabel('maker-submit','100030 ·');await chooseLabel('authorize','6039 ·');
+ const sharedCases=[
+   ['boa-auth-002','maker-create/bpm-100000/boa-auth-002','maker-submit/bpm-100030/confirm-bpm/boa-auth-002'],
+   ['boa-ej-001','maker-submit/bpm-100030/confirm-bpm/fetch','authorize/bpm-6039/fetch'],
+   ['boa-ej-006','maker-create/bpm-100000/prepare','authorize/bpm-6039/prepare'],
+   ['boa-bpm-008','maker-create/bpm-100000/navigate-existing','maker-submit/bpm-100030/confirm-bpm/boa-bpm-008'],
+   ['boa-bpm-009','maker-submit/bpm-100030/save','authorize/bpm-6039/final/save']
+ ];
+ for(const [id,first,other] of sharedCases){
+   await click('#collapse');await hash('at='+first);await wait(selected(first));
+   const canonical='@shared/'+id,selector=sel(canonical),caller=selector+' [data-shared-caller="'+other+'"]';
+   assert.equal(await ev("document.querySelectorAll('[data-shared-definition="+id+"]').length"),1);
+   assert.ok(await ev("!!document.querySelector("+JSON.stringify(caller+'.is-collapsed')+")"),id+' hidden caller button');
+   const edgesFor=(p,collapsed)=>ev("Array.from(document.querySelectorAll('.edge[data-to='+JSON.stringify("+JSON.stringify(canonical)+")+']')).filter(e=>JSON.parse(e.dataset.contexts||'[]').some(c=>c.to==="+JSON.stringify(p)+"&&!!c.collapsed==="+collapsed+")).length");
+   assert.ok(await edgesFor(other,true),id+' collapsed entry edge');
+   const outgoing=await ev("Array.from(document.querySelectorAll('.edge[data-from='+JSON.stringify("+JSON.stringify(canonical)+")+']')).flatMap(e=>JSON.parse(e.dataset.contexts||'[]')).filter(c=>c.from==="+JSON.stringify(first)+").map(c=>c.to)");
+   assert.ok(outgoing.length,id+' original outgoing');
+   const verifyLocalGeometry=async()=>{
+     const hit=await ev(`(()=>{const ns=[...document.querySelectorAll('.graph-node')].map(n=>({path:n.dataset.path,x:parseFloat(n.style.getPropertyValue('--left')),y:parseFloat(n.style.getPropertyValue('--top')),w:parseFloat(n.style.getPropertyValue('--width')),h:parseFloat(n.style.getPropertyValue('--height'))}));for(const el of document.querySelectorAll('.edge')){const len=el.getTotalLength();for(let pos=0;pos<=len;pos+=5){const p=el.getPointAtLength(pos),n=ns.find(n=>n.path!==el.dataset.from&&n.path!==el.dataset.to&&p.x>n.x+1&&p.x<n.x+n.w-1&&p.y>n.y+1&&p.y<n.y+n.h-1);if(n)return {from:el.dataset.from,to:el.dataset.to,hit:n.path};}}return null;})()`);
+     assert.equal(hit,null,id+' partial geometry '+JSON.stringify(hit));
+   };
+   await verifyLocalGeometry();
+   if(process.env.GBP_V2_SCREENSHOT_DIR){const shot=await send('Page.captureScreenshot',{format:'jpeg',quality:90});fs.writeFileSync(path.join(process.env.GBP_V2_SCREENSHOT_DIR,id+'-collapsed.jpg'),Buffer.from(shot.data,'base64'));}
+   await click(caller);await wait(selected(other));
+   assert.equal(await edgesFor(other,true),0);
+   assert.ok(await edgesFor(other,false),id+' actual caller edge');
+   assert.equal(await ev("document.querySelectorAll('[data-shared-definition="+id+"]').length"),1);
+   const preserved=await ev("Array.from(document.querySelectorAll('.edge[data-from='+JSON.stringify("+JSON.stringify(canonical)+")+']')).flatMap(e=>JSON.parse(e.dataset.contexts||'[]')).filter(c=>c.from==="+JSON.stringify(first)+").map(c=>c.to)");
+   assert.deepEqual(preserved.sort(),outgoing.sort(),id+' outgoing unchanged');
+   await verifyLocalGeometry();
+   assert.equal(await ev("document.querySelector("+JSON.stringify(caller)+").getAttribute('aria-current')"),'true');
+   console.log('PASS '+id+' collapsed source navigation and preserved continuation');
+ }
+ await click('#collapse');
  // V2 architecture, source-backed versions, ownership focus; no execution-edge change.
  await click('#architecture-toggle');await wait("!!document.querySelector('.atlas-map')");
  const systems=await ev("[...new Set([...document.querySelectorAll('.atlas-tile')].map(e=>e.dataset.system))]");

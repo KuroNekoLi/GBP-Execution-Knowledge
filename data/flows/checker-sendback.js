@@ -20,7 +20,8 @@ registerData("flows/checker-sendback", {
       "id": "navigate",
       "node": "sendBackNavigate",
       "detail": "sendback-navigate",
-      "code": "BOA_BPM_008 · Action 6099 → process_bar_018"
+      "code": "BOA_BPM_008 · Action 6099 → process_bar_018",
+      "shared": "boa-bpm-008"
     },
     {
       "id": "notify-gate",

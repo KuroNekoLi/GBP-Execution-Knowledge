@@ -1,7 +1,7 @@
 'use strict';
 
 const GraphLayout = (() => {
-  const width = 320, column = width + 87, gap = 46;
+  const width = 320, column = width + 87, gap = 46, sharedHeight = 188;
   function project(flow, scenario = {}) {
     return flow.steps.filter(step => Object.entries(step.when || {}).every(([k, v]) => scenario[k] === v))
       .map(step => step.decision && !step.code ? { ...step, code: scenario[step.decision] === 'unknown' ? step.decision + '：待查 (unknown 示意)' : step.decision + ' = ' + (scenario[step.decision] ?? '待查') } : step);
@@ -32,6 +32,17 @@ const GraphLayout = (() => {
     const test=ps=>ps.every((p,i)=>!i||clear(ps[i-1],p));
     const pt=(x,y)=>({x,y});
     const xCandidates=[...new Set([start.x,end.x,a.x-18,a.x+a.width+18,b.x-18,b.x+b.width+18,...nodes.map(n=>n.x-18),...nodes.map(n=>n.x+n.width+18)])].filter(x=>x>=0).sort((x,y)=>Math.abs(x-start.x)+Math.abs(x-end.x)-Math.abs(y-start.x)-Math.abs(y-end.x));
+    // Preserve adjacent vertical execution arrows, including canonical cards.
+    if(a.x===b.x&&end.y>=start.y&&test([start,end]))return [start,end];
+    if(e.sharedMerged||e.kind==='shared-collapsed'){
+      const side=(n,right)=>pt(right?n.x+n.width+3:n.x-3,n.y+n.height*.5);
+      const sp=side(a,b.x>=a.x),tp=side(b,a.x>=b.x);
+      const sx=sp.x+(b.x>=a.x?18:-18),tx=tp.x+(a.x>=b.x?18:-18);
+      for(const x of [...new Set([sx,tx,...xCandidates])]){
+        const ps=[sp,pt(sx,sp.y),pt(x,sp.y),pt(x,tp.y),pt(tx,tp.y),tp];
+        if(test(ps))return ps;
+      }
+    }
     const sY=start.y+12,tY=end.y-12;
     const simple=[start,pt(start.x,sY),pt(end.x,sY),end];
     if(end.y>=sY&&test(simple))return simple;
@@ -76,7 +87,7 @@ const GraphLayout = (() => {
     return null;
   }
 
-  function compute(root, opened, flows, index = {}, marked = true, review = null, scenario = {}, presentation = null) {
+  function compute(root, opened, flows, index = {}, marked = true, review = null, scenario = {}, presentation = null, sharedServices = {}, sharedIndex = []) {
     const nodes = [], edges = [];
     let y = 0, right = 0;
     const requirement = scenario.authorizationRequired || 'yes';
@@ -107,6 +118,7 @@ const GraphLayout = (() => {
         const item={step,path,x:depth*column+offset,depth,number:i+1,flow,width,inactive:inactive(path,inherited),
           height:(marked&&index[step.node]?.layer?(index[step.node].effects.length?128:98):76)+(["authorizeApi","initializeApi","confirmApi"].includes(step.decision)?84:step.decision||step.revisit||gate?46:0)};
         item.open=!!step.detail&&opened.has(path)&&flows.has(step.detail);
+        if(step.shared&&sharedServices[step.shared])item.height=sharedHeight;
         item.presentation=presentation?.(item,{initOk,confOk})||null;
         if(item.presentation?.lines?.length)item.height+=item.presentation.lines.length*19+9;
         return item;
@@ -177,6 +189,121 @@ const GraphLayout = (() => {
       const item={step:{node:review},path:'@review',x:0,y:y+12,depth:0,width,height:90,review:true};
       nodes.push(item);right=Math.max(right,width);y=item.y+item.height+gap;
     }
+    // The logical execution graph remains intact. Only the visual projection
+    // contracts identical service definitions and identical opened detail subtrees.
+    const logicalNodes=nodes.slice(),logicalEdges=edges.slice(),alias=new Map(),visualCopies=new Map();
+    const preferred=scenario.sharedFocusPath||'';
+    const definitions=[];
+    const byOccurrence=new Map(logicalNodes.map(n=>[n.path,n]));
+    const stageNames={'maker-create':'Initialize','maker-submit':'Confirm','authorize':'Authorize'};
+    const stageLabel=path=>{
+      const parts=path.split('/'),api=parts[1]?.match(/^bpm-(\d+)$/)?.[1];
+      return (stageNames[parts[0]]||parts[0])+(api?' '+api:'');
+    };
+    for(const [id,definition] of Object.entries(sharedServices)){
+      const callers=logicalNodes.filter(n=>n.step.shared===id);
+      if(!callers.length)continue;
+      const path='@shared/'+id;
+      const collapsed=[];
+      for(const entry of sharedIndex.filter(e=>e.shared===id)){
+        const occurrence=entry.path.join('/');
+        if(byOccurrence.has(occurrence))continue;
+        const parts=entry.path.slice();
+        let source=null;
+        while(parts.length>1){
+          parts.pop();
+          const candidate=byOccurrence.get(parts.join('/'));
+          if(candidate&&!candidate.open&&candidate.step.detail){source=candidate;break;}
+        }
+        if(source)collapsed.push({source,path:occurrence,label:stageLabel(occurrence)});
+      }
+      const callLinks=[
+        ...callers.map(n=>({path:n.path,label:stageLabel(n.path),collapsed:false,inactive:n.inactive})),
+        ...collapsed.map(c=>({path:c.path,label:c.label,collapsed:true}))
+      ].sort((a,b)=>['Initialize','Confirm','Authorize'].indexOf(a.label.split(' ')[0])-['Initialize','Confirm','Authorize'].indexOf(b.label.split(' ')[0]));
+      const anchor=callers[0];
+      const item={step:{node:definition.node},path,x:anchor.x,y:anchor.y,width,height:sharedHeight,
+        sharedDefinition:id,sharedCallers:callers.map(n=>n.path),collapsedCallers:collapsed,callLinks,
+        sharedContexts:callers.map(n=>({path:n.path,node:n.step.node,detail:n.step.detail,inactive:n.inactive,open:n.open})),
+        aliases:callers.map(n=>n.path),inactiveAliases:callers.filter(n=>n.inactive).map(n=>n.path),
+        open:opened.has(path)||callers.some(n=>n.open),inactive:callers.every(n=>n.inactive),
+        presentation:{lines:[definition.summary||'共用服務定義',callers.length+' / '+callLinks.length+' 呼叫已展開 · 點來源定位']}};
+      definitions.push({item,definition});
+      callers.forEach(n=>alias.set(n.path,item));
+      // Identical detail flow definitions can be drawn once. Preserve all
+      // occurrence paths as aliases, and keep different contextual flows separate.
+      const groups=new Map();
+      for(const caller of callers.filter(n=>n.open&&n.step.detail)){
+        const group=groups.get(caller.step.detail)||[];
+        group.push(caller);groups.set(caller.step.detail,group);
+      }
+      for(const group of groups.values()){
+        if(group.length<2)continue;
+        group.sort((a,b)=>Number(preferred===b.path||preferred.startsWith(b.path+'/'))-Number(preferred===a.path||preferred.startsWith(a.path+'/')));
+        const rep=group[0];
+        for(const other of group.slice(1)){
+          for(const child of logicalNodes.filter(n=>n.path.startsWith(other.path+'/'))){
+            const original=logicalNodes.find(n=>n.path===rep.path+child.path.slice(other.path.length));
+            if(!original)continue;
+            const counterpart=visualCopies.get(original.path)||{...original};
+            visualCopies.set(original.path,counterpart);
+            counterpart.aliases=[...(counterpart.aliases||[counterpart.path]),child.path];
+            counterpart.inactiveAliases=[...(counterpart.inactiveAliases||(counterpart.inactive?[counterpart.path]:[])),...(child.inactive?[child.path]:[])];
+            counterpart.inactive=counterpart.inactive&&child.inactive;
+            alias.set(child.path,counterpart);
+          }
+        }
+      }
+    }
+    if(definitions.length){
+      const kept=logicalNodes.filter(n=>!alias.has(n.path)).map(n=>visualCopies.get(n.path)||n);
+      nodes.length=0;nodes.push(...kept,...definitions.map(x=>x.item));
+      for(const {item,definition} of definitions){
+        if(!opened.has(item.path))continue;
+        const h=definition.details.length*(88+gap);
+        const sy=item.y+item.height+gap;
+        let sx=item.x+column;
+        while(nodes.some(n=>sx<n.x+n.width+18&&n.x-18<sx+width&&sy<n.y+n.height+18&&n.y-18<sy+h))sx+=column;
+        let last=item;
+        for(const [i,node] of definition.details.entries()){
+          const child={step:{node},path:item.path+'/'+node,x:sx,y:sy+i*(88+gap),width,height:88,
+            sharedDetail:item.sharedDefinition,number:i+1,inactive:item.inactive};
+          nodes.push(child);edges.push({from:last,to:child,kind:'shared-detail',dim:item.inactive,route:true});last=child;
+        }
+      }
+      const detailEdges=edges.slice(logicalEdges.length);
+      edges.length=0;
+      const seen=new Map();
+      for(const e of logicalEdges){
+        const from=alias.get(e.from.path)||visualCopies.get(e.from.path)||e.from,to=alias.get(e.to.path)||visualCopies.get(e.to.path)||e.to;
+        if(from===to)continue;
+        const changed=from!==e.from||to!==e.to;
+        const key=[from.path,to.path,e.kind,e.condition||''].join('|');
+        const context={from:e.from.path,to:e.to.path,dim:e.dim};
+        if(seen.has(key)){const old=seen.get(key);old.contexts.push(context);old.dim=old.dim&&e.dim;continue;}
+        const mapped={...e,from,to,contexts:[context],route:true,sharedMerged:changed};
+        seen.set(key,mapped);edges.push(mapped);
+      }
+      edges.push(...detailEdges);
+      // Collapsed API dependencies are visual summaries only, not execution edges.
+      for(const {item} of definitions){
+        const groups=new Map();
+        for(const c of item.collapsedCallers){
+          const from=alias.get(c.source.path)||visualCopies.get(c.source.path)||c.source;
+          if(from===item)continue;
+          const group=groups.get(from.path)||{from,to:item,kind:'shared-collapsed',route:true,dim:false,contexts:[],labels:new Set()};
+          group.contexts.push({from:c.source.path,to:c.path,collapsed:true});
+          group.labels.add(c.label);
+          groups.set(from.path,group);
+        }
+        for(const group of groups.values()){
+          group.label=[...group.labels].join('、')+'（收合）';
+          delete group.labels;
+          edges.push(group);
+        }
+      }
+      for(const n of nodes){right=Math.max(right,n.x+n.width);y=Math.max(y,n.y+n.height+gap);}
+    }
     // Edges attached to a multi-route graph use collision-checked paths. Parent-to-child
     // enter is kept as before when it does not intersect any other card.
     const dagPaths=new Set(nodes.filter(n=>n.dag).map(n=>n.path));
@@ -185,7 +312,7 @@ const GraphLayout = (() => {
       const points=routeEdge(e,nodes);
       if(points){e.points=points;right=Math.max(right,...points.map(p=>p.x+4));}
     }
-    return {nodes,edges,width:right+4,height:y-gap+4};
+    return {nodes,edges,logicalNodes,logicalEdges,width:right+4,height:y-gap+4};
   }
   return {compute,project,width,routeSelection};
 })();

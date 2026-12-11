@@ -489,7 +489,8 @@ registerData("flow-index", {
         "rekey-no-6097",
         "rekey-no-6097--6037-6038-create",
         "rekey-no-6097--6037-100030-create"
-      ]
+      ],
+      "shared": "boa-ej-006"
     },
     {
       "title": "Initialize · 解析交易類型",
@@ -678,7 +679,8 @@ registerData("flow-index", {
         "rekey-no-6097",
         "rekey-no-6097--6037-6038-create",
         "rekey-no-6097--6037-100030-create"
-      ]
+      ],
+      "shared": "boa-auth-001"
     },
     {
       "title": "Initialize · 解析選單初始化",
@@ -1308,7 +1310,8 @@ registerData("flow-index", {
         "rekey-no-6097",
         "rekey-no-6097--6037-6038-create",
         "rekey-no-6097--6037-100030-create"
-      ]
+      ],
+      "shared": "boa-bpm-008"
     },
     {
       "title": "Initialize · 導航出口",
@@ -2379,7 +2382,8 @@ registerData("flow-index", {
         "rekey-no-6097",
         "rekey-no-6097--6037-6038-create",
         "rekey-no-6097--6037-100030-create"
-      ]
+      ],
+      "shared": "boa-auth-002"
     },
     {
       "title": "取得交易資料",
@@ -3233,7 +3237,7 @@ registerData("flow-index", {
       ]
     },
     {
-      "title": "Confirm · 取得通知核決人",
+      "title": "Initialize · 取得待通知核決人",
       "tech": "BAR_USR_017",
       "path": [
         "maker-create",
@@ -3296,7 +3300,7 @@ registerData("flow-index", {
       ]
     },
     {
-      "title": "Confirm · 通知核決人",
+      "title": "Initialize · 通知核決人",
       "tech": "BOA_USR_018",
       "path": [
         "maker-create",
@@ -4074,7 +4078,8 @@ registerData("flow-index", {
         "rekey-no-6097--6037-6038-create",
         "rekey-no-6097--100000-6038-put",
         "rekey-no-6097--100000-6038-create"
-      ]
+      ],
+      "shared": "boa-ej-006"
     },
     {
       "title": "Confirm · 取得 EJ",
@@ -4154,7 +4159,8 @@ registerData("flow-index", {
         "rekey-no-6097--6037-6038-create",
         "rekey-no-6097--100000-6038-put",
         "rekey-no-6097--100000-6038-create"
-      ]
+      ],
+      "shared": "boa-ej-001"
     },
     {
       "title": "Confirm · 解析業務規則評估條件",
@@ -4634,7 +4640,8 @@ registerData("flow-index", {
         "rekey-no-6097--6037-6038-create",
         "rekey-no-6097--100000-6038-put",
         "rekey-no-6097--100000-6038-create"
-      ]
+      ],
+      "shared": "boa-auth-001"
     },
     {
       "title": "是否需要核決？",
@@ -5274,7 +5281,8 @@ registerData("flow-index", {
         "rekey-no-6097--6037-6038-create",
         "rekey-no-6097--100000-6038-put",
         "rekey-no-6097--100000-6038-create"
-      ]
+      ],
+      "shared": "boa-auth-002"
     },
     {
       "title": "取得交易資料",
@@ -6906,7 +6914,8 @@ registerData("flow-index", {
         "rekey-no-6097--6037-6038-create",
         "rekey-no-6097--100000-6038-put",
         "rekey-no-6097--100000-6038-create"
-      ]
+      ],
+      "shared": "boa-bpm-008"
     },
     {
       "title": "Confirm · 取得通知核決人",
@@ -8130,7 +8139,8 @@ registerData("flow-index", {
         "rekey-no-6039--100000-6038-put",
         "rekey-no-6039--100000-6038-create",
         "rekey-no-6039--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-ej-006"
     },
     {
       "title": "讀取既有 EJ",
@@ -8196,7 +8206,8 @@ registerData("flow-index", {
         "rekey-no-6039--100000-6038-put",
         "rekey-no-6039--100000-6038-create",
         "rekey-no-6039--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-ej-001"
     },
     {
       "title": "驗證覆核資料",
@@ -9598,7 +9609,8 @@ registerData("flow-index", {
         "rekey-no-6039--100000-6038-put",
         "rekey-no-6039--100000-6038-create",
         "rekey-no-6039--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-bpm-009"
     },
     {
       "title": "更新核決結果",
@@ -10869,7 +10881,8 @@ registerData("flow-index", {
         "rekey-no-6039--100000-6038-put",
         "rekey-no-6039--100000-6038-create",
         "rekey-no-6039--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-bpm-008"
     },
     {
       "title": "定位目前待核決工作",
@@ -12537,7 +12550,8 @@ registerData("flow-index", {
         "rekey-no-6039--100000-100030-create",
         "rekey-no-6097--6037-100030-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-bpm-009"
     },
     {
       "title": "Save and Confirm · 呼叫共用 Confirm",
@@ -12676,7 +12690,8 @@ registerData("flow-index", {
         "rekey-no-6039--100000-100030-create",
         "rekey-no-6097--6037-100030-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-ej-006"
     },
     {
       "title": "Confirm · 取得 EJ",
@@ -12723,7 +12738,8 @@ registerData("flow-index", {
         "rekey-no-6039--100000-100030-create",
         "rekey-no-6097--6037-100030-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-ej-001"
     },
     {
       "title": "Confirm · 解析業務規則評估條件",
@@ -12864,7 +12880,8 @@ registerData("flow-index", {
         "rekey-no-6039--100000-100030-create",
         "rekey-no-6097--6037-100030-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-auth-001"
     },
     {
       "title": "是否需要核決？",
@@ -13193,7 +13210,8 @@ registerData("flow-index", {
         "rekey-no-6039--100000-100030-create",
         "rekey-no-6097--6037-100030-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-auth-002"
     },
     {
       "title": "取得交易資料",
@@ -14165,7 +14183,8 @@ registerData("flow-index", {
         "rekey-no-6039--100000-100030-create",
         "rekey-no-6097--6037-100030-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-bpm-008"
     },
     {
       "title": "Confirm · 取得通知核決人",
@@ -14883,7 +14902,8 @@ registerData("flow-index", {
         "rekey-no-6097--100000-6038-put",
         "rekey-no-6097--100000-6038-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-ej-006"
     },
     {
       "title": "Initialize · 解析交易類型",
@@ -15072,7 +15092,8 @@ registerData("flow-index", {
         "rekey-no-6097--100000-6038-put",
         "rekey-no-6097--100000-6038-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-auth-001"
     },
     {
       "title": "Initialize · 解析選單初始化",
@@ -15891,7 +15912,8 @@ registerData("flow-index", {
         "rekey-no-6097--100000-6038-put",
         "rekey-no-6097--100000-6038-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-bpm-008"
     },
     {
       "title": "Initialize · 導航出口",
@@ -16962,7 +16984,8 @@ registerData("flow-index", {
         "rekey-no-6097--100000-6038-put",
         "rekey-no-6097--100000-6038-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-auth-002"
     },
     {
       "title": "取得交易資料",
@@ -17816,7 +17839,7 @@ registerData("flow-index", {
       ]
     },
     {
-      "title": "Confirm · 取得通知核決人",
+      "title": "Initialize · 取得待通知核決人",
       "tech": "BAR_USR_017",
       "path": [
         "maker-create",
@@ -17879,7 +17902,7 @@ registerData("flow-index", {
       ]
     },
     {
-      "title": "Confirm · 通知核決人",
+      "title": "Initialize · 通知核決人",
       "tech": "BOA_USR_018",
       "path": [
         "maker-create",
@@ -18399,7 +18422,8 @@ registerData("flow-index", {
         "rekey-no-6097--100000-6038-put",
         "rekey-no-6097--100000-6038-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-ej-006"
     },
     {
       "title": "V2 取得 EJ 交易資料",
@@ -18459,7 +18483,8 @@ registerData("flow-index", {
         "rekey-no-6097--100000-6038-put",
         "rekey-no-6097--100000-6038-create",
         "rekey-no-6097--100000-100030-create"
-      ]
+      ],
+      "shared": "boa-ej-001"
     },
     {
       "title": "V2 驗證覆核資料",

@@ -17,6 +17,8 @@
   const pending = new Map();
   const visible = new Map();
   let config;
+  let latestGraph;
+  let sharedIndex=[];
   let notation;
   let marked = true;
   let index;
@@ -172,15 +174,24 @@
   }
   $('canvas-txn').addEventListener('change',()=>draw());
   function draw(focusPath) {
-    const graph = GraphLayout.compute(config.root, opened, flows, index, marked, config.review, {...scenario?.values,authorizationRequired:requirement,branchFocus},canvasPresentation);
+    const graph = GraphLayout.compute(config.root, opened, flows, index, marked, config.review, {...scenario?.values,authorizationRequired:requirement,branchFocus,sharedFocusPath:executionSession?.getState().currentPath||selected},canvasPresentation,config.sharedServices,sharedIndex.filter(e=>e.scenarios.includes(scenario.id)));
+    latestGraph=graph;
     View.draw(graph, index, $('edges'), nodes, selected, pending, notation, marked, decisionChoices);
+    const focus=executionSession?.getState().currentPath||selected;
+    if(focus)for(const el of $('edges').querySelectorAll('.shared-merged-edge')){
+      const matches=JSON.parse(el.dataset.contexts||'[]').some(c=>c.from===focus||c.to===focus);
+      el.classList.toggle('shared-edge-focus',matches);
+    }
     applySystemFocus();
     visible.clear();
-    for (const item of graph.nodes) visible.set(item.path, item);
+    for (const item of graph.nodes) {visible.set(item.path,item);for(const alias of item.aliases||[])visible.set(alias,item);}
     const run = executionSession?.getState();
     if (run) {
       for (const path of run.executedPaths) visible.get(path)?.element.classList.add('execution-done');
-      if (run.currentPath && visible.has(run.currentPath)) visible.get(run.currentPath).element.classList.add('execution-current');
+      if (run.currentPath && visible.has(run.currentPath)) {
+        const current=visible.get(run.currentPath);current.element.classList.add('execution-current');
+        if(current.sharedDefinition)current.element.classList.add('shared-current');
+      }
     }
     visible.get(focusPath)?.element.querySelector('.node-action').focus({ preventScroll: true });
   }
@@ -212,8 +223,11 @@
       draw(path);
       const parent = visible.get(path);
       const children = GraphLayout.project(flows.get(item.step.detail), scenario?.values).map(step => visible.get(path + '/' + step.id));
-      const branch = [parent, ...children];
-      if (parent.successor && parent.successor.depth >= parent.depth - 1) branch.push(parent.successor);
+      const localCard=n=>n&&!n.sharedDefinition||n?.sharedContexts?.[0]?.path.startsWith(path+'/');
+      // Opening a local flow must not pan away to a shared service anchored in another API.
+      const branch = [parent, ...children.filter(localCard)];
+      const successor=parent.successor&&visible.get(parent.successor.path);
+      if (localCard(successor) && parent.successor.depth >= parent.depth - 1) branch.push(successor);
       canvas.fitBranch(branch);
     } catch (error) {
       if (pending.get(path) === token) message(error.message, true);
@@ -247,6 +261,22 @@
 
   async function reveal(path) {
     if(!$("layered").hidden)setView(false);
+    if(path[0]==='@shared'){
+      const id=path[1],definition=config.sharedServices?.[id];
+      if(!definition || path.length>3 || path[2]&&!definition.details.includes(path[2])){message('找不到該共用服務',true);return;}
+      const rootPath='@shared/'+id;
+      if(!visible.has(rootPath)){
+        const fi=await Data.load('flow-index');
+        const candidates=fi.steps.filter(s=>s.shared===id);
+        const caller=candidates.find(s=>s.scenarios.includes(scenario.id))||candidates[0];
+        if(!caller){message('此服務尚無可定位的呼叫點',true);return;}
+        await reveal(caller.path);
+      }
+      if(path.length===3)opened.add(rootPath);
+      selected=path.join('/');draw();
+      if(visible.has(selected)){closeInspector();canvas.show(visible.get(selected));message('');}
+      return;
+    }
     if (path[0] === 'authorize' && path.length > 1 && !/^(api|mapping|bpm)-(6039|6097)$/.test(path[1])) {
       path = ['authorize','bpm-6039',...path.slice(1)];
     }
@@ -288,7 +318,8 @@
       if(target.branchKey){
         const base=occurrence.slice(0,occurrence.lastIndexOf('/'));
         const local=target.flow.routes?.edges.filter(e=>e[0]===target.step.id).map(e=>visible.get(base+'/'+e[1])).filter(Boolean)||[];
-        if(local.length>1)canvas.fitBranch([target,...local]);else canvas.show(target);
+        const nearby=local.filter(n=>!n.sharedDefinition||n.sharedContexts[0]?.path.startsWith(base+'/'));
+        if(nearby.length>1)canvas.fitBranch([target,...nearby]);else canvas.show(target);
         target.element.querySelector('.node-action').focus({preventScroll:true});
       }else canvas.show(target);
     } catch (error) {
@@ -420,6 +451,25 @@
       if (request !== evidenceRequest) return;
       if (flow && !id) $('inspector-title').textContent = flow.title;
       inspection.innerHTML = (flow ? View.context(flow, index) : '') + (id ? View.record(id, node, evidence, index, notation) : '');
+      const shared=Object.entries(config.sharedServices||{}).filter(([,s])=>s.node===id||s.callerNodes.includes(id)||s.details.includes(id));
+      if(shared.length){
+        const fi=await Data.load('flow-index');
+        if(request!==evidenceRequest)return;
+        inspection.insertAdjacentHTML('beforeend',shared.map(([key,s])=>{
+          const label=path=>{
+            const entry=fi.steps.find(x=>x.path.join('/')===path);
+            return entry?.tech||entry?.title||path;
+          };
+          const rows=fi.steps.filter(x=>x.shared===key).map(x=>{
+            const path=x.path.join('/');
+            const incoming=(latestGraph?.logicalEdges||[]).filter(e=>e.to.path===path).map(e=>label(e.from.path));
+            const outgoing=(latestGraph?.logicalEdges||[]).filter(e=>e.from.path===path&&e.kind!=='enter').map(e=>label(e.to.path));
+            const child=fi.steps.find(e=>e.path.length===x.path.length+1&&e.path.slice(0,-1).join('/')===path);
+            return `<li class="call-context"><button type="button" data-path-result="${View.esc(path)}">${View.esc(x.path.join(' / '))}</button><small>前置：${View.esc(incoming.join(' ／ ')||'未展開')}</small><small>接續：${View.esc(outgoing.join(' ／ ')||'未展開')}</small>${child?`<button type="button" data-path-result="${View.esc(child.path.join('/'))}">查看此呼叫的執行細節</button>`:''}</li>`;
+          }).join('');
+          return `<section class="shared-inspector"><h3>共用服務 · 各呼叫上下文</h3><p>畫布只繪製一張服務卡；點選呼叫位置高亮對應入線與出線。不同呼叫的執行與返回仍依各自 BPMN。</p><button type="button" data-path-result="@shared/${View.esc(key)}">定位共用服務</button><ul>${rows}</ul></section>`;
+        }).join(''));
+      }
     } catch (error) {
       if (request === evidenceRequest) inspection.textContent = error.message;
     }
@@ -487,6 +537,12 @@
   nodes.addEventListener('click', event => {
     const card = event.target.closest('.graph-node');
     if (!card) return;
+    const sharedCaller=event.target.closest('[data-shared-caller]');
+    if(sharedCaller){
+      setSearch(false);
+      reveal(sharedCaller.dataset.sharedCaller.split('/')).catch(error=>message(error.message,true));
+      return;
+    }
     const revisit = event.target.closest('[data-revisit]');
     if (revisit) {
       reveal(revisit.dataset.revisit.split('/')).catch(error => message(error.message, true));
@@ -519,6 +575,20 @@
       return;
     }
     const item = visible.get(card.dataset.path);
+    if(!item)return;
+    if(item.sharedDefinition&&!event.target.closest('.node-evidence')){
+      if(item.open){
+        opened.delete(item.path);
+        for(const context of item.sharedContexts)for(const p of [...opened])if(p===context.path||p.startsWith(context.path+'/'))opened.delete(p);
+        selected=item.path;draw(item.path);canvas.show(visible.get(item.path));
+      }else{
+        const preferred=executionSession?.getState().currentPath||selected;
+        const context=item.sharedContexts.find(c=>c.path===preferred&&c.detail)||item.sharedContexts.find(c=>c.detail&&!c.inactive)||item.sharedContexts.find(c=>c.detail);
+        const target=item.path;opened.add(target);
+        (async()=>{if(context){await loadFlow(context.detail);opened.add(context.path);}selected=target;draw(target);canvas.show(visible.get(target));})().catch(error=>message(error.message,true));
+      }
+      return;
+    }
     if (event.target.closest('.node-evidence') || !item.step.detail) {
       showRecord(item.step.node, item.step.detail);
     } else {
@@ -648,6 +718,7 @@
       const [mapping,flowIndex]=await Promise.all([Data.evidence('v3TransactionMappings'),Data.load('flow-index')]);
       Layered.init($('layered'),{choices:decisionChoices,values:()=>scenario.values,select:id=>selectScenario(id),technical:()=>setView(false)},mapping,flowIndex);
       mappingRows=mapping.examples[0].rows;
+      sharedIndex=flowIndex.steps.filter(e=>e.shared);
       draw();
       if(location.hash)setView(false);
       await restoreLink();

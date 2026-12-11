@@ -57,19 +57,24 @@ const View = (() => {
     svg.setAttribute('width', graph.width);
     svg.setAttribute('height', graph.height);
     const marker = (id, color) => `<marker id="${id}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="${color}"/></marker>`;
-    svg.innerHTML = `<defs>${marker('arrow', '#315e53')}${marker('arrow-summary', '#758b95')}${marker('arrow-handoff', '#9a682c')}${marker('arrow-muted', '#a5aeb9')}</defs>` +
-      graph.edges.map(edge => `<path class="edge ${edge.kind}${edge.dim?' branch-muted':''}${edge.conditional?' conditional-edge':''}" data-condition="${esc(edge.condition||'')}" data-from="${esc(edge.from.path)}" data-to="${esc(edge.to.path)}" d="${edgePath(edge)}" marker-end="url(#${edge.dim ? 'arrow-muted' : edge.kind === 'summary' ? 'arrow-summary' : edge.kind === 'handoff' ? 'arrow-handoff' : 'arrow'})"/>`).join('');
+    svg.innerHTML = `<defs>${marker('arrow', '#315e53')}${marker('arrow-summary', '#758b95')}${marker('arrow-handoff', '#9a682c')}${marker('arrow-muted', '#a5aeb9')}${marker('arrow-shared', '#64748b')}${marker('arrow-collapsed', '#2563eb')}</defs>` +
+      graph.edges.map(edge => `<path class="edge ${edge.kind}${edge.sharedMerged?' shared-merged-edge':''}${edge.dim?' branch-muted':''}${edge.conditional?' conditional-edge':''}" data-contexts="${esc(JSON.stringify(edge.contexts||[]))}" data-condition="${esc(edge.condition||'')}" data-from="${esc(edge.from.path)}" data-to="${esc(edge.to.path)}" d="${edgePath(edge)}" marker-end="url(#${edge.dim ? 'arrow-muted' : edge.kind==='shared-collapsed' ? 'arrow-collapsed' : edge.kind.startsWith('shared-') ? 'arrow-shared' : edge.kind === 'summary' ? 'arrow-summary' : edge.kind === 'handoff' ? 'arrow-handoff' : 'arrow'})"><title>${esc((edge.label?edge.label+' · 收合依賴，非執行箭頭\n':'')+(edge.contexts||[]).map(c=>c.from+' → '+c.to).join('\n'))}</title></path>`).join('');
 
     const fragment = document.createDocumentFragment();
     for (const item of graph.nodes) {
       const { step, path } = item;
       const meta = index[step.node];
       const title = step.title || meta?.title;
-      const code = step.code || meta?.tech || '';
+      const code = item.sharedDefinition && meta?.tech===title ? '共用服務 · 展開實作' : step.code || meta?.tech || '';
       const choices = step.decision && !item.branchKey ? decisionChoices(step.decision) : [];
       const element = document.createElement('article');
-      element.className = 'graph-node' + (selected === path ? ' selected' : '') + (item.open ? ' expanded' : '') + (item.review ? ' review-node' : '') + (choices.length || step.revisit ? ' decision-node' : '') + (step.handoff ? ' handoff-node' : '');
+      element.className = 'graph-node' + (selected === path || item.aliases?.includes(selected) ? ' selected' : '') + (item.open ? ' expanded' : '') + (item.review ? ' review-node' : '') + (choices.length || step.revisit ? ' decision-node' : '') + (step.handoff ? ' handoff-node' : '');
       element.dataset.path = path;
+      if(item.aliases)element.dataset.occurrences=item.aliases.join(" ");
+      if(item.inactiveAliases)element.dataset.inactiveOccurrences=item.inactiveAliases.join(" ");
+      if(selected===path||item.aliases?.includes(selected))element.dataset.selectedOccurrence=selected;
+      if(item.sharedDefinition){element.classList.add('shared-definition');element.dataset.sharedDefinition=item.sharedDefinition;element.dataset.collapsedCallers=(item.collapsedCallers||[]).map(c=>c.path).join(" ");}
+      if(item.sharedDetail){element.classList.add('shared-detail-node');element.dataset.sharedDetail=item.sharedDetail;}
       if(item.branch)element.dataset.branch=item.branch;
       if(item.inactive)element.classList.add('branch-muted');
       if(item.branchKey)element.classList.add('decision-node','fork-node');
@@ -85,10 +90,10 @@ const View = (() => {
       const owner = meta?.system && notation.systems?.[meta.system];
       if (owner) element.setAttribute("aria-label", owner + " · " + title);
       const effects = layer ? meta.effects : [];
-      const sequence = item.review ? '研究檢視 · 非執行步驟' : String(item.number).padStart(2, '0');
+      const sequence = item.sharedDefinition ? '共用服務定義' : item.sharedDetail ? '實作參照' : item.review ? '研究檢視 · 非執行步驟' : String(item.number).padStart(2, '0');
       const label = [title, layer && notation.layers[layer], ...effects.map(key => effectLabel(key, notation, meta.conditional))].filter(Boolean).join('，');
       const loading = pending.has(path);
-      const action = step.detail
+      const action = (step.detail || item.sharedDefinition)
         ? `aria-expanded="${item.open}" aria-label="${item.open ? '收合' : '展開'} ${esc(label)}"`
         : `aria-label="查看 ${esc(label)}"`;
       element.innerHTML = `<button class="node-action" type="button" ${action} ${loading ? 'aria-busy="true"' : ''}>
@@ -98,8 +103,21 @@ const View = (() => {
           ${item.presentation?.lines?.length ? '<span class="canvas-preview">'+item.presentation.lines.map(x=>'<span title="'+esc(x)+'">'+esc(x)+'</span>').join('')+'</span>':''}
           ${effects.length ? `<span class="card-effects">${effectTags(effects, notation, meta.conditional, 2)}</span>` : ''}
         </span>
-        ${step.detail ? `<span class="expand-sign" aria-hidden="true">${loading ? '…' : item.open ? '−' : '+'}</span>` : ''}
-      </button>${step.detail && (step.node || code) ? '<button class="node-evidence" type="button" aria-label="技術細節與依據" title="技術細節與依據">i</button>' : ''}`;
+        ${step.detail || item.sharedDefinition ? `<span class="expand-sign" aria-hidden="true">${loading ? '…' : item.open ? '−' : '+'}</span>` : ''}
+      </button>${(step.detail || item.sharedDefinition) && (step.node || code) ? '<button class="node-evidence" type="button" aria-label="技術細節與依據" title="技術細節與依據">i</button>' : ''}`;
+      if(item.sharedDefinition&&item.callLinks?.length){
+        const links=document.createElement('div');links.className='shared-call-links';
+        links.setAttribute('role','group');links.setAttribute('aria-label','共用服務呼叫來源：實線已展開，虛線收合');
+        for(const call of item.callLinks){
+          const b=document.createElement('button');b.type='button';b.dataset.sharedCaller=call.path;
+          b.className='shared-caller-link'+(call.collapsed?' is-collapsed':'')+(call.inactive?' is-inactive':'');
+          b.textContent=call.label;b.title=(call.collapsed?'展開並定位：':'定位：')+call.path;
+          b.setAttribute('aria-label',b.title);
+          b.setAttribute('aria-current',String(selected===call.path));
+          links.append(b);
+        }
+        element.append(links);
+      }
       if (choices.length) {
         const controls = document.createElement('div');
         controls.className = 'decision-options';

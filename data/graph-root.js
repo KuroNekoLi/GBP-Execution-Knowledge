@@ -32,7 +32,13 @@ registerData("graph-root", {
     "makerNextEntry",
     "reject2686",
     "rejectCompare",
-    "rejectBpmBoundary"
+    "rejectBpmBoundary",
+    "sharedAuth001",
+    "sharedAuth002",
+    "sharedEj001",
+    "sharedEj006",
+    "sharedBpm008",
+    "sharedBpm009"
   ],
   "review": "lifecycleReview",
   "defaultScenario": "approve-yes--6037-6038-create",
@@ -1669,5 +1675,85 @@ registerData("graph-root", {
       "label": "6097 · Rekey 未通過",
       "scope": "rekeyValidated=no → BFF End；未執行 authorizerAction"
     }
-  ]
+  ],
+  "sharedServices": {
+    "boa-auth-001": {
+      "node": "sharedAuth001",
+      "details": [
+        "sharedAuth001Route",
+        "sharedAuth001Process",
+        "sharedAuth001Policy"
+      ],
+      "callerNodes": [
+        "initNeed",
+        "need"
+      ],
+      "summary": "判斷核決需求"
+    },
+    "boa-auth-002": {
+      "node": "sharedAuth002",
+      "details": [
+        "sharedAuth002Route",
+        "sharedAuth002Process"
+      ],
+      "callerNodes": [
+        "bff"
+      ],
+      "summary": "建立 Authorization Queue"
+    },
+    "boa-ej-001": {
+      "node": "sharedEj001",
+      "details": [
+        "sharedEj001Request",
+        "sharedEj001Route",
+        "sharedEj001Response"
+      ],
+      "callerNodes": [
+        "confirmFetch",
+        "approveFetch",
+        "authV2Fetch"
+      ],
+      "summary": "讀取 EJ 交易資料"
+    },
+    "boa-ej-006": {
+      "node": "sharedEj006",
+      "details": [
+        "sharedEj006Java"
+      ],
+      "callerNodes": [
+        "initPrepare",
+        "confirmPrepare",
+        "approvePrepare",
+        "authV2Prepare"
+      ],
+      "summary": "準備交易明細模型 · BFF Java"
+    },
+    "boa-bpm-008": {
+      "node": "sharedBpm008",
+      "details": [
+        "sharedBpm008Route",
+        "sharedBpm008Tasks",
+        "sharedBpm008Complete"
+      ],
+      "callerNodes": [
+        "initNavigate",
+        "navigate",
+        "sendBackNavigate"
+      ],
+      "summary": "Navigate · 推進 User BPM"
+    },
+    "boa-bpm-009": {
+      "node": "sharedBpm009",
+      "details": [
+        "sharedBpm009Route",
+        "sharedBpm009Form",
+        "sharedBpm009EJ"
+      ],
+      "callerNodes": [
+        "approveSave",
+        "saveConfirmSave"
+      ],
+      "summary": "Save · 保存表單及 EJ"
+    }
+  }
 });

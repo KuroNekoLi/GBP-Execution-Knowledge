@@ -25,6 +25,10 @@ Gateway 變數按 occurrence path 與 scope 分開；改早期條件要失效後
 
 驗收至少執行 `node tools/test-execution.js`、`node tools/test-routing.js`、`node tools/test-browser.js`、`git diff --check`，並更新 [V5 測試報告](docs/interactive-engine/10_TEST_REPORT.md) 與交接。效能數據需有實測命令和樣本；不能以代理值冒充 FPS/heap。
 
+## 共用服務定義
+
+新增共用服務先讀 [共用服務參照](docs/shared-services.md)。定義與呼叫 occurrence 分離；視覺入線與出線合併至 canonical 卡，原執行位置與邊保留；不可依名稱自動合併或用合併後的視覺圖推導執行。
+
 ## V2 跨系統架構
 
 新增元件責任、系統色彩或 API 版本時，先讀 [V2 架構及語意色彩維護](docs/architecture-v2.md)。架構總覽與研究入口不是第二條執行主線，不得以責任關係推定執行順序。
